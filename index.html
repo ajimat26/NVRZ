@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CS Reviewer - Character Story</title>
+<title>CS Reviewer</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -15,14 +16,14 @@ body{
 .container{max-width:950px;margin:auto}
 header{text-align:center;margin:20px 0 30px}
 header h1{color:#69c9ff;letter-spacing:2px}
-header p{color:#94a6c5}
+header p{color:#94a6c5;line-height:1.6}
 .panel{
   background:#111a2b;border:1px solid #263650;
   border-radius:14px;padding:22px;margin-bottom:18px;
 }
 h2{font-size:18px;color:#69c9ff;margin-top:0}
 textarea{
-  width:100%;min-height:330px;resize:vertical;
+  width:100%;min-height:350px;resize:vertical;
   padding:16px;border-radius:9px;
   border:1px solid #344765;background:#080f1d;
   color:white;font-size:14px;line-height:1.8;
@@ -34,8 +35,7 @@ button{
   cursor:pointer;font-weight:bold;margin:10px 7px 0 0;
 }
 .check{background:#69c9ff;color:#06111c}
-.reset{background:#263650;color:white}
-.copy{background:#263650;color:white}
+.reset,.copy{background:#263650;color:white}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
 .stat{
   flex:1;min-width:130px;background:#080f1d;
@@ -50,29 +50,34 @@ button{
 .result h1{margin:0;font-size:32px}
 .accept{color:#43e39b}
 .denied{color:#ff6475}
+.error-count{font-size:14px;color:#aab8d0}
 .item{
-  padding:12px;margin:8px 0;border-radius:7px;
+  padding:13px;margin:9px 0;border-radius:7px;
   background:#080f1d;border-left:4px solid #43e39b;
 }
 .item.fail{border-color:#ff6475}
 .item.warn{border-color:#ffc45e}
-.item b{display:block;margin-bottom:5px}
-.item small{color:#aab8d0}
+.item b{display:block;margin-bottom:6px}
+.item small{color:#aab8d0;line-height:1.6}
 .note{font-size:12px;color:#94a6c5;line-height:1.7}
 footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
 </style>
 </head>
+
 <body>
 <div class="container">
 
 <header>
   <h1>CS REVIEWER</h1>
-  <p>Character Story Automatic Rule Checker</p>
+  <p>Character Story Automatic Rule Checker<br>
+  Offline Version • No AI • No API</p>
 </header>
 
 <div class="panel">
   <h2>Masukkan Character Story</h2>
-  <textarea id="story" placeholder="     Pada suatu hari, tepatnya pada tanggal ..."></textarea>
+
+  <textarea id="story"
+  placeholder="     Pada suatu hari, tepatnya pada tanggal ..."></textarea>
 
   <div class="stats">
     <div class="stat">
@@ -94,33 +99,41 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
 </div>
 
 <div class="panel" id="resultPanel" style="display:none">
+
   <div class="result">
     <h1 id="resultTitle">DENIED</h1>
     <p id="resultDescription"></p>
+    <p class="error-count" id="errorCount"></p>
   </div>
 
   <h2>Hasil Pemeriksaan</h2>
   <div id="checks"></div>
+
   <button class="copy" onclick="copyReport()">SALIN HASIL</button>
+
   <p class="note">
-    Pemeriksaan ini menggunakan aturan JavaScript sederhana, bukan AI.
-    Hasil ACCEPT berarti format dan indikator otomatis lolos, bukan jaminan
-    bahwa seluruh isi cerita sudah benar secara fakta atau makna.
+    PASS = pemeriksaan lolos.
+    WARNING = perlu diperiksa secara manual.
+    FAILED = kesalahan wajib.
+    ACCEPT diberikan jika kesalahan wajib maksimal satu.
+    Pemeriksaan ini bukan AI dan tidak menjamin penilaian makna cerita.
   </p>
 </div>
 
-<footer>CS REVIEWER • OFFLINE VERSION • NO API REQUIRED</footer>
+<footer>CS REVIEWER • OFFLINE VERSION</footer>
 </div>
 
 <script>
-const storyInput = document.getElementById("story");
+const storyInput=document.getElementById("story");
+let lastReport="";
 
 function getParagraphs(raw){
-  let text = raw.replace(/\r\n?/g,"\n");
-  text = text.replace(/^(?:[ \t]*\n)+/,"");
-  text = text.replace(/(?:\n[ \t]*)+$/,"");
+  let text=raw.replace(/\r\n?/g,"\n");
+  text=text.replace(/^(?:[ \t]*\n)+/,"");
+  text=text.replace(/(?:\n[ \t]*)+$/,"");
 
-  return text.split(/\n[ \t]*\n/).filter(p=>p.trim().length>0);
+  return text.split(/\n[ \t]*\n/)
+    .filter(p=>p.trim().length>0);
 }
 
 function updateStats(){
@@ -135,26 +148,26 @@ function updateStats(){
 
 storyInput.addEventListener("input",updateStats);
 
-let lastReport="";
-
 function checkStory(){
+
   const raw=storyInput.value;
   const paragraphs=getParagraphs(raw);
   const text=raw.toLowerCase();
-  const checks=[];
-  let failed=0;
-
-  function add(title,detail,status){
-    checks.push({title,detail,status});
-    if(status==="fail") failed++;
-  }
 
   if(!raw.trim()){
     alert("Masukkan Character Story terlebih dahulu.");
     return;
   }
 
-  // 1. Jumlah paragraf
+  const checks=[];
+  let failed=0;
+
+  function add(title,detail,status){
+    checks.push({title,detail,status});
+    if(status==="fail")failed++;
+  }
+
+  // 1. JUMLAH PARAGRAF
   add(
     "Jumlah paragraf",
     paragraphs.length===5
@@ -163,10 +176,12 @@ function checkStory(){
     paragraphs.length===5?"pass":"fail"
   );
 
-  // 2. Lima spasi di awal setiap paragraf
+  // 2. LIMA SPASI
   const indentOK=paragraphs.every(p=>{
-    const firstLine=p.split("\n").find(line=>line.trim().length>0)||"";
-    return /^ {5}\S/.test(firstLine) && !/^ {6}/.test(firstLine);
+    const firstLine=p.split("\n")
+      .find(line=>line.trim().length>0)||"";
+
+    return /^ {5}\S/.test(firstLine)&&!/^ {6}/.test(firstLine);
   });
 
   add(
@@ -177,104 +192,154 @@ function checkStory(){
     indentOK?"pass":"fail"
   );
 
-  // 3. Pembukaan dan tanggal lahir
+  // 3. INFORMASI KELAHIRAN
+  const first=paragraphs[0]||"";
   const birthPattern=/lahir|dilahirkan|tepatnya pada tanggal|pada tanggal/i;
-  const hasBirth=birthPattern.test(paragraphs[0]||"");
+  const hasBirth=birthPattern.test(first);
 
   add(
     "Informasi kelahiran",
     hasBirth
-      ?"Paragraf pertama memiliki indikator informasi kelahiran."
-      :"Paragraf pertama belum menunjukkan informasi kelahiran.",
+      ?"Informasi kelahiran ditemukan pada paragraf pertama."
+      :"Informasi kelahiran belum ditemukan pada paragraf pertama.",
     hasBirth?"pass":"fail"
   );
 
-  // 4. Nama karakter
+  // 4. NAMA KARAKTER
   const namePattern=/bernama\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+){1,3}/u;
-  const hasName=namePattern.test(paragraphs[0]||"");
+  const hasName=namePattern.test(first);
 
   add(
     "Nama karakter",
     hasName
-      ?"Ditemukan pola nama karakter setelah kata 'bernama'."
-      :"Nama karakter belum terdeteksi dengan pola yang diharapkan.",
+      ?"Pola nama karakter ditemukan."
+      :"Nama karakter belum terdeteksi setelah kata 'bernama'.",
     hasName?"pass":"fail"
   );
 
-  // 5. Masa kecil
+  // 5. MASA KECIL
   const childhood=/masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak/i.test(text);
 
   add(
     "Latar belakang masa kecil",
     childhood
-      ?"Ada indikator cerita masa kecil."
-      :"Belum ditemukan indikator masa kecil.",
+      ?"Indikator masa kecil ditemukan."
+      :"Belum ditemukan gambaran masa kecil.",
     childhood?"pass":"fail"
   );
 
-  // 6. Keluarga
+  // 6. KELUARGA
   const family=/ayah|bapak|ibu|orang tua|keluarga|saudara|kakak|adik/i.test(text);
 
   add(
     "Latar belakang keluarga",
     family
-      ?"Ada penyebutan anggota keluarga."
-      :"Cerita belum menunjukkan latar belakang keluarga.",
+      ?"Anggota keluarga ditemukan dalam cerita."
+      :"Belum ditemukan informasi keluarga.",
     family?"pass":"fail"
   );
 
-  // 7. Kepribadian
-  const personality=/pendiam|ramah|pemalu|ceria|disiplin|mandiri|jujur|sabar|pemarah|sopan|bertanggung jawab|mudah bergaul|tertutup|periang/i.test(text);
+  // 7. KEPRIBADIAN
+  const personality=/pendiam|ramah|pemalu|ceria|disiplin|mandiri|jujur|sabar|pemarah|sopan|bertanggung jawab|mudah bergaul|tertutup|periang|penyabar|tegas|percaya diri/i.test(text);
 
   add(
     "Kepribadian karakter",
     personality
-      ?"Ditemukan indikator sifat atau kepribadian."
+      ?"Indikator sifat atau kepribadian ditemukan."
       :"Kepribadian karakter belum terdeteksi.",
     personality?"pass":"fail"
   );
 
-  // 8. Perkembangan menuju dewasa
-  const development=/remaja|beranjak dewasa|menginjak dewasa|beranjak besar|ketika beranjak|saat berusia|ketika berusia/i.test(text);
+  // 8. PERKEMBANGAN KARAKTER
+  const development=/remaja|beranjak dewasa|menginjak dewasa|beranjak besar|ketika beranjak|saat berusia|ketika berusia|seiring waktu|bertambah usia/i.test(text);
 
   add(
     "Perkembangan karakter",
     development
-      ?"Ada indikator perkembangan usia atau kehidupan."
-      :"Perkembangan dari masa kecil menuju dewasa belum terlihat jelas.",
+      ?"Ada indikator perkembangan kehidupan karakter."
+      :"Perkembangan dari masa kecil menuju dewasa belum ditemukan.",
     development?"pass":"fail"
   );
 
-  // 9. Usia di paragraf terakhir
-  const last=paragraphs[paragraphs.length-1]||"";
-  const agePattern=/(?:usia|umur|berusia|menginjak usia)\s*(?:ke-)?(?:1[89]|[2-9]\d)\b/i;
-  const ageWords=/(?:usia|umur|berusia|menginjak usia)\s*(?:delapan belas|sembilan belas|dua puluh|dua puluh satu)\b/i;
-  const adultAge=agePattern.test(last)||ageWords.test(last);
+  // 9. PENGALAMAN HIDUP
+  const conflict=/masalah|permasalahan|kesulitan|musibah|kehilangan|konflik|tantangan|peristiwa|kejadian|mengalami|menghadapi|terpaksa|kesempatan/i.test(text);
 
   add(
-    "Usia pada akhir cerita",
-    adultAge
-      ?"Bagian akhir menyebutkan usia minimal 18 tahun."
-      :"Usia minimal 18 tahun belum terdeteksi pada paragraf terakhir.",
-    adultAge?"pass":"fail"
+    "Pengalaman hidup",
+    conflict
+      ?"Ditemukan indikator pengalaman atau permasalahan hidup."
+      :"Belum ditemukan pengalaman atau kejadian yang membentuk perjalanan karakter.",
+    conflict?"pass":"fail"
   );
 
-  // 10. Aktivitas atau kehidupan dewasa
-  const adultActivity=/bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier/i.test(last);
+  // 10. HUBUNGAN SEBAB AKIBAT
+  const causeEffect=/karena|sehingga|akibatnya|oleh sebab itu|disebabkan|membuatnya|hal tersebut|sebagai akibat|lantaran|maka dari itu/i.test(text);
+
+  add(
+    "Hubungan sebab dan akibat",
+    causeEffect
+      ?"Ada indikator hubungan sebab dan akibat."
+      :"Hubungan sebab dan akibat perlu diperiksa secara manual.",
+    causeEffect?"pass":"warn"
+  );
+
+  // 11. KEDewasaan PADA AKHIR CERITA
+  const last=paragraphs[paragraphs.length-1]||"";
+
+  const maturityPatterns=[
+    /bertanggung jawab/i,
+    /hidup mandiri/i,
+    /mandiri secara/i,
+    /mencukupi kebutuhan/i,
+    /menanggung kebutuhan/i,
+    /mengambil keputusan/i,
+    /menjalani kehidupannya sendiri/i,
+    /membangun kehidupannya/i,
+    /membangun kehidupan/i,
+    /menafkahi/i,
+    /menghidupi keluarganya/i,
+    /menjadi tulang punggung/i,
+    /memiliki pekerjaan tetap/i,
+    /menjalankan pekerjaannya/i,
+    /menetapkan pilihan hidup/i,
+    /mengurus dirinya sendiri/i,
+    /menentukan masa depannya/i
+  ];
+
+  const maturityFound=maturityPatterns.some(pattern=>
+    pattern.test(last)
+  );
+
+  add(
+    "Kedewasaan karakter",
+    maturityFound
+      ?"Ditemukan indikator tanggung jawab atau kemandirian pada akhir cerita."
+      :"Belum ditemukan gambaran kedewasaan, tanggung jawab, atau kemandirian yang jelas pada akhir cerita.",
+    maturityFound?"pass":"fail"
+  );
+
+  // 12. KEHIDUPAN DEWASA
+  const adultActivity=/bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier|menjalankan usaha|mencari nafkah|mengelola usaha|membuka usaha|menjalani profesi/i.test(last);
 
   add(
     "Kehidupan dewasa",
     adultActivity
-      ?"Ada indikator pekerjaan atau kehidupan dewasa."
-      :"Belum ditemukan indikator aktivitas kehidupan dewasa.",
+      ?"Ada indikator aktivitas atau kehidupan karakter setelah mencapai kedewasaan."
+      :"Belum ditemukan gambaran aktivitas kehidupan dewasa pada akhir cerita.",
     adultActivity?"pass":"fail"
   );
 
-  // 11. Tanda baca
+  // 13. TANDA BACA
   const punctuationIssues=[];
-  if(/ [,.!?;:]/.test(raw)) punctuationIssues.push("Ada spasi sebelum tanda baca.");
-  if(/[,.!?;:]{2,}/.test(raw)) punctuationIssues.push("Ada tanda baca berulang.");
-  if(/[^\s.!?…]$/.test(raw.trim())) punctuationIssues.push("Cerita belum diakhiri tanda baca.");
+
+  if(/ [,.!?;:]/.test(raw))
+    punctuationIssues.push("Ada spasi sebelum tanda baca.");
+
+  if(/[,.!?;:]{2,}/.test(raw))
+    punctuationIssues.push("Ada tanda baca berulang.");
+
+  if(/[^\s.!?…]$/.test(raw.trim()))
+    punctuationIssues.push("Cerita belum diakhiri tanda baca.");
 
   add(
     "Tanda baca",
@@ -284,26 +349,26 @@ function checkStory(){
     punctuationIssues.length?"fail":"pass"
   );
 
-  // 12. Kata informal
+  // 14. KATA INFORMAL
   const informal=[
     "gak","nggak","enggak","banget","kalo",
     "kayak","gue","lu","udah","emang",
     "gimana","karna","ijin","sekedar"
   ];
 
-  const found=informal.filter(word=>{
-    return new RegExp("\\b"+word+"\\b","i").test(text);
-  });
+  const found=informal.filter(word=>
+    new RegExp("\\b"+word+"\\b","i").test(text)
+  );
 
   add(
     "Bahasa Indonesia",
     found.length
-      ?"Indikator kata informal/ejaan yang perlu diperiksa: "+found.join(", ")+"."
+      ?"Periksa kata informal atau ejaan berikut: "+found.join(", ")+"."
       :"Tidak ditemukan kata informal dari daftar pemeriksaan.",
     found.length?"fail":"pass"
   );
 
-  // 13. Panjang cerita (indikator saja)
+  // 15. PANJANG CERITA
   const wordCount=raw.trim().split(/\s+/).filter(Boolean).length;
 
   add(
@@ -314,47 +379,61 @@ function checkStory(){
     wordCount>=150?"pass":"warn"
   );
 
-  // 14. Alur dan sebab-akibat (indikator saja)
-  const transition=/karena|sehingga|akibatnya|kemudian|setelah itu|oleh sebab itu|akhirnya|namun|meskipun/i.test(text);
+  // 16. KESINAMBUNGAN ALUR
+  const transition=/kemudian|setelah itu|akhirnya|namun|meskipun|sementara itu|seiring waktu|pada akhirnya|sejak saat itu/i.test(text);
 
   add(
-    "Indikator alur cerita",
+    "Kesinambungan alur",
     transition
-      ?"Ditemukan kata penghubung atau penanda perkembangan alur."
-      :"Kata penghubung alur belum banyak terdeteksi. Periksa kesinambungan cerita secara manual.",
+      ?"Ditemukan indikator perpindahan waktu atau perkembangan alur."
+      :"Penanda perkembangan alur belum ditemukan. Periksa transisi antarkejadian secara manual.",
     transition?"pass":"warn"
   );
 
-  // 15. Indikator cerita realistis
+  // 17. INDIKATOR CERITA REALISTIS
   const fantasy=/naga|sihir|mantra|kerajaan ajaib|kekuatan super|peri|monster/i.test(text);
 
   add(
     "Indikator cerita realistis",
     fantasy
-      ?"Ditemukan istilah fantasi. Periksa apakah cerita sesuai konsep realistis."
-      :"Tidak ditemukan beberapa istilah fantasi yang diperiksa.",
+      ?"Ditemukan istilah yang dapat mengarah pada unsur fantasi. Periksa konteksnya."
+      :"Tidak ditemukan istilah fantasi dari daftar pemeriksaan.",
     fantasy?"warn":"pass"
   );
 
-  const passed=failed===0;
+  // 18. HASIL AKHIR DENGAN TOLERANSI
+  const passed=failed<=1;
+
   const resultTitle=document.getElementById("resultTitle");
+
   resultTitle.textContent=passed?"ACCEPT":"DENIED";
   resultTitle.className=passed?"accept":"denied";
 
   document.getElementById("resultDescription").textContent=
     passed
-    ?"Pemeriksaan aturan otomatis berhasil. Tetap tinjau isi cerita secara manual."
-    :"Cerita belum memenuhi seluruh pemeriksaan wajib. Perbaiki bagian yang ditandai.";
+    ?"Character Story diterima berdasarkan batas toleransi pemeriksaan."
+    :"Character Story ditolak karena memiliki 2 atau lebih kesalahan wajib.";
 
+  document.getElementById("errorCount").textContent=
+    "Kesalahan wajib: "+failed+" | Batas ACCEPT: maksimal 1";
+
+  // TAMPILKAN HASIL PEMERIKSAAN
   const checksBox=document.getElementById("checks");
   checksBox.innerHTML="";
 
   checks.forEach(c=>{
     const div=document.createElement("div");
-    div.className="item "+(c.status==="fail"?"fail":c.status==="warn"?"warn":"");
+
+    div.className="item "+
+      (c.status==="fail"?"fail":
+       c.status==="warn"?"warn":"");
 
     const title=document.createElement("b");
-    title.textContent=(c.status==="pass"?"✓ ":c.status==="fail"?"✕ ":"! ")+c.title;
+
+    title.textContent=
+      (c.status==="pass"?"✓ PASS ":
+       c.status==="fail"?"✕ FAILED ":
+       "⚠ WARNING ")+c.title;
 
     const detail=document.createElement("small");
     detail.textContent=c.detail;
@@ -364,12 +443,20 @@ function checkStory(){
     checksBox.appendChild(div);
   });
 
+  lastReport=
+    "HASIL CS REVIEWER: "+(passed?"ACCEPT":"DENIED")+
+    "\nKesalahan wajib: "+failed+
+    "\n\n"+
+    checks.map(c=>
+      (c.status==="pass"?"[PASS]":
+       c.status==="fail"?"[FAILED]":"[WARNING]")+
+      " "+c.title+"\n"+c.detail
+    ).join("\n\n");
+
   document.getElementById("resultPanel").style.display="block";
 
-  lastReport="HASIL CS REVIEWER: "+(passed?"ACCEPT":"DENIED")+"\n\n"+
-    checks.map(c=>(c.status==="pass"?"[LOLOS]":c.status==="fail"?"[GAGAL]":"[PERHATIAN]")+" "+c.title+"\n"+c.detail).join("\n\n");
-
-  document.getElementById("resultPanel").scrollIntoView({behavior:"smooth"});
+  document.getElementById("resultPanel")
+    .scrollIntoView({behavior:"smooth"});
 }
 
 function resetStory(){
@@ -381,6 +468,7 @@ function resetStory(){
 
 function copyReport(){
   if(!lastReport)return;
+
   navigator.clipboard.writeText(lastReport)
     .then(()=>alert("Hasil pemeriksaan berhasil disalin."))
     .catch(()=>alert("Browser tidak mengizinkan penyalinan otomatis."));
@@ -388,5 +476,6 @@ function copyReport(){
 
 updateStats();
 </script>
+
 </body>
 </html>
