@@ -36,6 +36,7 @@ button{
 }
 .check{background:#69c9ff;color:#06111c}
 .reset,.copy{background:#263650;color:white}
+.danger{background:#3a1822;color:#ff8a98;border:1px solid #6b2739}
 .feedback{font-size:13px;color:#43e39b;margin-left:6px}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
 .stat{
@@ -51,7 +52,13 @@ button{
 .result h1{margin:0;font-size:32px}
 .accept{color:#43e39b}
 .denied{color:#ff6475}
-.error-count{font-size:14px;color:#aab8d0}
+.error-count{font-size:14px;color:#aab8d0;margin-bottom:0}
+.reasons-box{
+  text-align:left;margin-top:16px;padding:14px 16px;
+  border-radius:8px;background:#161019;border:1px solid #592533;
+}
+.reasons-box b{display:block;color:#ff8a98;margin-bottom:8px;font-size:14px}
+.reasons-box ul{margin:0;padding-left:18px;color:#ffd0d6;font-size:13px;line-height:1.6}
 .item{
   padding:13px;margin:9px 0;border-radius:7px;
   background:#080f1d;border-left:4px solid #43e39b;
@@ -70,7 +77,7 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
 <header>
   <h1>CS REVIEWER</h1>
   <p>Character Story Automatic Rule Checker<br>
-  Offline Version • Strict Mode (No Tolerance)</p>
+  Offline Version • Strict Mode • LocalStorage Plagiarism Check</p>
 </header>
 
 <div class="panel">
@@ -92,11 +99,16 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
       <small>Jumlah paragraf</small>
       <strong id="paragraphs">0</strong>
     </div>
+    <div class="stat">
+      <small>Riwayat tersimpan</small>
+      <strong id="historyCount">0</strong>
+    </div>
   </div>
 
   <div class="actions">
     <button class="check" type="button" onclick="checkStory()">PERIKSA CERITA</button>
     <button class="reset" type="button" onclick="resetStory()">RESET</button>
+    <button class="danger" type="button" onclick="clearHistory()">HAPUS RIWAYAT</button>
     <span class="feedback" id="inputStatus"></span>
   </div>
 </div>
@@ -107,6 +119,10 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
     <h1 id="resultTitle">DENIED</h1>
     <p id="resultDescription"></p>
     <p class="error-count" id="errorCount"></p>
+    <div class="reasons-box" id="reasonsBox" style="display:none">
+      <b>Alasan Singkat Denied:</b>
+      <ul id="reasonsList"></ul>
+    </div>
   </div>
 
   <h2>Hasil Pemeriksaan</h2>
@@ -121,6 +137,7 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
     PASS = pemeriksaan lolos.
     FAILED = pelanggaran aturan (langsung DENIED).
     Mode Ketat: Tidak ada toleransi. Semua aturan wajib PASS untuk mendapatkan ACCEPT.
+    Riwayat CS disimpan di localStorage browser untuk mendeteksi teks yang 100% sama meski nama diganti.
   </p>
 </div>
 
@@ -129,6 +146,7 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
 
 <script>
 const storyInput = document.getElementById("story");
+const HISTORY_KEY = "cs_reviewer_history_v1";
 let lastReport = "";
 
 function normalizeText(raw) {
@@ -151,6 +169,84 @@ function getWords(raw) {
   return cleaned.match(/\S+/g) || [];
 }
 
+function extractCharacterName(raw) {
+  const match = normalizeText(raw).match(/\bbernama\s+([A-ZÀ-ÖØ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+){0,3})/u);
+  return match ? match[1].trim() : "";
+}
+
+function normalizeForPlagiarism(raw) {
+  let normalized = normalizeText(raw).toLowerCase();
+  const detectedName = extractCharacterName(raw);
+
+  if (detectedName) {
+    const escapedFull = detectedName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    normalized = normalized.replace(new RegExp(`\\b${escapedFull}\\b`, "gi"), "[NAMA]");
+
+    const nameParts = detectedName.split(/\s+/).filter(part => part.length >= 2);
+    nameParts.forEach(part => {
+      const escapedPart = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      normalized = normalized.replace(new RegExp(`\\b${escapedPart}\\b`, "gi"), "[NAMA]");
+    });
+  }
+
+  // Samarkan juga pola nama setelah "bernama" jika masih ada
+  normalized = normalized.replace(/\bbernama\s+[a-zà-öø-þ'-]+(?:\s+[a-zà-öø-þ'-]+){0,3}/gi, "bernama [NAMA]");
+
+  // Samarkan urutan 1-4 kata berkapital di teks asli sebelum lowercase agar ganti nama tetap terdeteksi
+  const originalCleaned = normalizeText(raw);
+  const capSequences = originalCleaned.match(/\b[A-ZÀ-ÖØ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+){0,3}\b/gu) || [];
+  capSequences.forEach(seq => {
+    const lowerSeq = seq.toLowerCase();
+    // Hindari mengganti nama bulan atau nama tempat umum jika hanya 1 kata
+    const commonSingleWords = new Set([
+      "januari", "februari", "maret", "april", "mei", "juni", "juli",
+      "agustus", "september", "oktober", "november", "desember",
+      "senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu",
+      "pada", "saat", "ketika", "sejak", "namun", "kemudian", "akhirnya",
+      "ia", "dia", "mereka", "kota", "desa", "jalan"
+    ]);
+    if (seq.includes(" ") || !commonSingleWords.has(lowerSeq)) {
+      const escaped = lowerSeq.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      normalized = normalized.replace(new RegExp(`\\b${escaped}\\b`, "g"), "[NAMA]");
+    }
+  });
+
+  // Padatkan spasi/newline dan tanda baca agar 100% sama meski spasi/format sedikit berbeda
+  return normalized
+    .replace(/\s+/g, " ")
+    .replace(/\s*([,.!?;:])\s*/g, "$1 ")
+    .trim();
+}
+
+function loadHistory() {
+  try {
+    const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(list) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(-100)));
+  } catch {
+    // Abaikan jika penyimpanan penuh atau diblokir
+  }
+}
+
+function updateHistoryCount() {
+  document.getElementById("historyCount").textContent = loadHistory().length;
+}
+
+function clearHistory() {
+  localStorage.removeItem(HISTORY_KEY);
+  updateHistoryCount();
+  const statusEl = document.getElementById("inputStatus");
+  statusEl.style.color = "#43e39b";
+  statusEl.textContent = "Riwayat CS di localStorage telah dihapus.";
+}
+
 function updateStats() {
   const raw = storyInput.value;
   const paragraphs = getParagraphs(raw);
@@ -159,6 +255,7 @@ function updateStats() {
   document.getElementById("words").textContent = words.length;
   document.getElementById("chars").textContent = raw.length;
   document.getElementById("paragraphs").textContent = paragraphs.length;
+  updateHistoryCount();
 }
 
 storyInput.addEventListener("input", () => {
@@ -184,12 +281,43 @@ function checkStory() {
   document.getElementById("copyStatus").textContent = "";
 
   const checks = [];
+  const shortReasons = [];
   let failed = 0;
 
-  function add(title, detail, isPass) {
+  function add(title, detail, isPass, shortReason = "") {
     const status = isPass ? "pass" : "fail";
     checks.push({ title, detail, status });
-    if (!isPass) failed++;
+    if (!isPass) {
+      failed++;
+      shortReasons.push(shortReason || detail);
+    }
+  }
+
+  // 0. CEK COPY-PASTE (100% SAMA MESKI BEDA NAMA) VIA LOCAL STORAGE
+  const history = loadHistory();
+  const signature = normalizeForPlagiarism(raw);
+  const duplicateEntry = history.find(item => item.signature === signature);
+  const isDuplicate = Boolean(duplicateEntry);
+
+  add(
+    "Cek copy-paste (riwayat localStorage)",
+    isDuplicate
+      ? `Terdeteksi copy-paste: isi cerita 100% sama dengan CS sebelumnya${duplicateEntry.name ? " (" + duplicateEntry.name + ")" : ""} meski nama diganti.`
+      : "Tidak ditemukan duplikat 100% yang sama pada riwayat localStorage.",
+    !isDuplicate,
+    "Hasil copy-paste (isi 100% sama, hanya beda nama)."
+  );
+
+  // Simpan signature CS ke localStorage
+  const currentName = extractCharacterName(raw) || "Tanpa Nama";
+  if (!isDuplicate) {
+    history.push({
+      name: currentName,
+      signature,
+      checkedAt: new Date().toISOString()
+    });
+    saveHistory(history);
+    updateHistoryCount();
   }
 
   // 1. JUMLAH PARAGRAF
@@ -198,7 +326,8 @@ function checkStory() {
     paragraphs.length === 5
       ? "Cerita memiliki tepat 5 paragraf."
       : `Cerita harus memiliki tepat 5 paragraf. Saat ini: ${paragraphs.length}.`,
-    paragraphs.length === 5
+    paragraphs.length === 5,
+    `Jumlah paragraf ${paragraphs.length} (wajib 5).`
   );
 
   // 2. INDENTASI 5 SPASI
@@ -212,7 +341,8 @@ function checkStory() {
     indentOK
       ? "Setiap paragraf diawali tepat 5 spasi."
       : "Setiap paragraf wajib diawali tepat 5 spasi.",
-    indentOK
+    indentOK,
+    "Awal paragraf tidak tepat 5 spasi."
   );
 
   // 3. INFORMASI KELAHIRAN
@@ -224,7 +354,8 @@ function checkStory() {
     hasBirth
       ? "Informasi kelahiran ditemukan pada paragraf pertama."
       : "Informasi kelahiran belum jelas pada paragraf pertama.",
-    hasBirth
+    hasBirth,
+    "Informasi kelahiran kurang jelas di paragraf 1."
   );
 
   // 4. NAMA KARAKTER
@@ -236,7 +367,8 @@ function checkStory() {
     hasName
       ? "Pola nama karakter ditemukan."
       : "Nama karakter setelah kata 'bernama' belum terdeteksi dengan format kapital yang benar.",
-    hasName
+    hasName,
+    "Nama karakter setelah 'bernama' belum sesuai."
   );
 
   // 5. LATAR BELAKANG MASA KECIL
@@ -249,7 +381,8 @@ function checkStory() {
     childhoodDetailOK
       ? "Latar belakang masa kecil terdeteksi cukup rinci."
       : "Latar belakang masa kecil kurang detail atau belum tergambar secara mendalam.",
-    childhoodDetailOK
+    childhoodDetailOK,
+    "Latar belakang masa kecil kurang detail."
   );
 
   // 6. KELUARGA
@@ -260,7 +393,8 @@ function checkStory() {
     family
       ? "Unsur keluarga ditemukan dalam cerita."
       : "Belum ditemukan informasi keluarga.",
-    family
+    family,
+    "Belum ada informasi keluarga."
   );
 
   // 7. KEPRIBADIAN
@@ -271,7 +405,8 @@ function checkStory() {
     personality
       ? "Indikator kepribadian ditemukan."
       : "Kepribadian karakter belum terdeteksi.",
-    personality
+    personality,
+    "Kepribadian karakter belum terdeteksi."
   );
 
   // 8. PERKEMBANGAN KARAKTER
@@ -282,7 +417,8 @@ function checkStory() {
     development
       ? "Ada indikator perkembangan kehidupan karakter."
       : "Perkembangan fase kehidupan belum terdeteksi.",
-    development
+    development,
+    "Perkembangan fase hidup belum terdeteksi."
   );
 
   // 9. HUBUNGAN SEBAB AKIBAT
@@ -293,7 +429,8 @@ function checkStory() {
     causeEffect
       ? "Hubungan sebab dan akibat ditemukan."
       : "Hubungan sebab dan akibat belum terbaca jelas.",
-    causeEffect
+    causeEffect,
+    "Hubungan sebab-akibat belum terlihat jelas."
   );
 
   // 10. KEHIDUPAN DEWASA
@@ -305,7 +442,8 @@ function checkStory() {
     adultActivity
       ? "Aktivitas kehidupan dewasa ditemukan di akhir cerita."
       : "Aktivitas kehidupan dewasa belum ditemukan di akhir cerita.",
-    adultActivity
+    adultActivity,
+    "Kehidupan/aktivitas dewasa di akhir cerita belum jelas."
   );
 
   // 11. TANDA BACA
@@ -327,7 +465,8 @@ function checkStory() {
     punctuationIssues.length
       ? punctuationIssues.join(" ")
       : "Tidak ditemukan kesalahan tanda baca dasar.",
-    punctuationIssues.length === 0
+    punctuationIssues.length === 0,
+    "Ada kesalahan tanda baca."
   );
 
   // 12. KATA INFORMAL
@@ -345,7 +484,8 @@ function checkStory() {
     foundInformal.length === 0
       ? "Tidak ditemukan kata informal dari daftar pemeriksaan."
       : `Ditemukan kata informal/tidak baku: ${foundInformal.join(", ")}.`,
-    foundInformal.length === 0
+    foundInformal.length === 0,
+    `Kata tidak baku/informal: ${foundInformal.join(", ")}.`
   );
 
   // 13. PANJANG CERITA
@@ -356,7 +496,8 @@ function checkStory() {
     wordCount >= 150
       ? `Jumlah kata memenuhi batas minimal (${wordCount} kata).`
       : `Cerita terlalu pendek (${wordCount} kata, minimal 150 kata).`,
-    wordCount >= 150
+    wordCount >= 150,
+    `Jumlah kata kurang dari 150 (${wordCount} kata).`
   );
 
   // 14. KESINAMBUNGAN ALUR
@@ -367,7 +508,8 @@ function checkStory() {
     transition
       ? "Penanda transisi alur ditemukan."
       : "Penanda transisi alur tidak ditemukan.",
-    transition
+    transition,
+    "Penanda transisi/kesinambungan alur belum ditemukan."
   );
 
   // 15. CERITA REALISTIS
@@ -378,7 +520,8 @@ function checkStory() {
     !fantasy
       ? "Tidak ditemukan unsur fantasi."
       : "Ditemukan unsur fantasi yang melanggar aturan cerita realistis.",
-    !fantasy
+    !fantasy,
+    "Mengandung unsur fantasi."
   );
 
   // HASIL AKHIR: WAJIB 0 FAILED (TANPA TOLERANSI)
@@ -394,6 +537,21 @@ function checkStory() {
 
   document.getElementById("errorCount").textContent =
     `Total Kesalahan (FAILED): ${failed} | Batas ACCEPT: 0`;
+
+  const reasonsBox = document.getElementById("reasonsBox");
+  const reasonsList = document.getElementById("reasonsList");
+  reasonsList.innerHTML = "";
+
+  if (!passed && shortReasons.length > 0) {
+    shortReasons.forEach(reason => {
+      const li = document.createElement("li");
+      li.textContent = reason;
+      reasonsList.appendChild(li);
+    });
+    reasonsBox.style.display = "block";
+  } else {
+    reasonsBox.style.display = "none";
+  }
 
   const checksBox = document.getElementById("checks");
   checksBox.innerHTML = "";
@@ -415,7 +573,10 @@ function checkStory() {
 
   lastReport =
     `HASIL CS REVIEWER (STRICT): ${passed ? "ACCEPT" : "DENIED"}\n` +
-    `Total Kesalahan: ${failed}\n\n` +
+    `Total Kesalahan: ${failed}\n` +
+    (!passed && shortReasons.length
+      ? `Alasan Singkat:\n${shortReasons.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\n`
+      : "\n") +
     checks.map(c =>
       `${c.status === "pass" ? "[PASS]" : "[FAILED]"} ${c.title}\n${c.detail}`
     ).join("\n\n");
