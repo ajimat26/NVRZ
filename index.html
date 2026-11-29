@@ -296,38 +296,8 @@ function checkStory() {
     causeEffect
   );
 
-  // 10. KEDEWASAAN PADA AKHIR CERITA
+  // 10. KEHIDUPAN DEWASA
   const last = paragraphs[paragraphs.length - 1] || "";
-  const maturityPatterns = [
-    /\bbertanggung jawab\b/i,
-    /\bhidup mandiri\b/i,
-    /\bmandiri secara\b/i,
-    /\bmencukupi kebutuhan\b/i,
-    /\bmenanggung kebutuhan\b/i,
-    /\bmengambil keputusan\b/i,
-    /\bmenjalani kehidupannya sendiri\b/i,
-    /\bmembangun kehidupannya\b/i,
-    /\bmembangun kehidupan\b/i,
-    /\bmenafkahi\b/i,
-    /\bmenghidupi keluarganya\b/i,
-    /\bmenjadi tulang punggung\b/i,
-    /\bmemiliki pekerjaan tetap\b/i,
-    /\bmenjalankan pekerjaannya\b/i,
-    /\bmenetapkan pilihan hidup\b/i,
-    /\bmengurus dirinya sendiri\b/i,
-    /\bmenentukan masa depannya\b/i
-  ];
-  const maturityFound = maturityPatterns.some(pattern => pattern.test(last));
-
-  add(
-    "Kedewasaan karakter",
-    maturityFound
-      ? "Indikator kemandirian atau tanggung jawab ditemukan di akhir cerita."
-      : "Belum ada gambaran kedewasaan atau kemandirian yang jelas di akhir cerita.",
-    maturityFound
-  );
-
-  // 11. KEHIDUPAN DEWASA
   const adultActivity = /\b(bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier|menjalankan usaha|mencari nafkah|mengelola usaha|membuka usaha|menjalani profesi)\b/i.test(last);
 
   add(
@@ -338,7 +308,7 @@ function checkStory() {
     adultActivity
   );
 
-  // 12. TANDA BACA
+  // 11. TANDA BACA
   const punctuationIssues = [];
   const withoutEllipsis = raw.replace(/\.{3}|…/g, "");
 
@@ -360,7 +330,7 @@ function checkStory() {
     punctuationIssues.length === 0
   );
 
-  // 13. KATA INFORMAL
+  // 12. KATA INFORMAL
   const informal = [
     "gak", "nggak", "enggak", "banget", "kalo",
     "kayak", "gue", "lu", "udah", "emang",
@@ -378,7 +348,7 @@ function checkStory() {
     foundInformal.length === 0
   );
 
-  // 14. PANJANG CERITA
+  // 13. PANJANG CERITA
   const wordCount = getWords(raw).length;
 
   add(
@@ -389,7 +359,7 @@ function checkStory() {
     wordCount >= 150
   );
 
-  // 15. KESINAMBUNGAN ALUR
+  // 14. KESINAMBUNGAN ALUR
   const transition = /\b(kemudian|setelah itu|akhirnya|namun|meskipun|sementara itu|seiring waktu|pada akhirnya|sejak saat itu)\b/i.test(text);
 
   add(
@@ -400,7 +370,7 @@ function checkStory() {
     transition
   );
 
-  // 16. CERITA REALISTIS
+  // 15. CERITA REALISTIS
   const fantasy = /\b(naga|sihir|mantra|kerajaan ajaib|kekuatan super|peri|monster)\b/i.test(text);
 
   add(
