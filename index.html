@@ -57,7 +57,6 @@ button{
   background:#080f1d;border-left:4px solid #43e39b;
 }
 .item.fail{border-color:#ff6475}
-.item.warn{border-color:#ffc45e}
 .item b{display:block;margin-bottom:6px}
 .item small{color:#aab8d0;line-height:1.6}
 .note{font-size:12px;color:#94a6c5;line-height:1.7}
@@ -133,7 +132,10 @@ const storyInput = document.getElementById("story");
 let lastReport = "";
 
 function normalizeText(raw) {
-  return raw.replace(/\r\n?/g, "\n");
+  // Normalisasi newline dan hapus awalan nomor baris seperti "1. " jika ter-copy
+  return raw
+    .replace(/\r\n?/g, "\n")
+    .replace(/^\d+\.\s*(?=\n|[ ]{5}\S|\S)/gm, "");
 }
 
 function getParagraphs(raw) {
@@ -146,7 +148,8 @@ function getParagraphs(raw) {
 }
 
 function getWords(raw) {
-  return raw.trim().match(/\S+/g) || [];
+  const cleaned = normalizeText(raw).trim();
+  return cleaned.match(/\S+/g) || [];
 }
 
 function updateStats() {
@@ -237,15 +240,16 @@ function checkStory() {
     hasName
   );
 
-  // 5. LATAR BELAKANG MASA KECIL (Harus muncul dan cukup detail)
-  const childhoodMatches = text.match(/\b(masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak|sekolah|bermain)\b/gi) || [];
-  const childhoodDetailOK = childhoodMatches.length >= 2;
+  // 5. LATAR BELAKANG MASA KECIL (Harus muncul dan punya detail/konteks)
+  const childhoodKeywords = text.match(/\b(masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak)\b/gi) || [];
+  const childhoodContext = /\b(lingkungan|jalan|kampung|desa|kota|sekolah|bermain|keluarga|orang tua|ayah|ibu|kakak|adik|sakit|kekurangan|miskin|sederhana)\b/i.test(text);
+  const childhoodDetailOK = childhoodKeywords.length >= 1 && childhoodContext && (paragraphs[0] || "").length >= 160;
 
   add(
     "Latar belakang masa kecil",
     childhoodDetailOK
       ? "Latar belakang masa kecil terdeteksi cukup rinci."
-      : "Latar belakang masa kecil kurang detail atau belum tergambar jelas.",
+      : "Latar belakang masa kecil kurang detail atau belum tergambar secara mendalam.",
     childhoodDetailOK
   );
 
@@ -283,17 +287,30 @@ function checkStory() {
   );
 
   // 9. KEJADIAN SPESIFIK YANG MEMBENTUK KARAKTER
-  const specificEvent = /\b(kecelakaan|kebakaran|bangkrut|dipecat|dikhianati|ditinggal|kehilangan|terjerat|konflik|musibah|tragedi|peristiwa|kejadian|mengalami|menghadapi)\b/i.test(text);
+  // Harus ada peristiwa konkret, bukan sekadar kata umum seperti "masalah" atau "persoalan"
+  const specificEvent = /\b(kecelakaan|kebakaran|bangkrut|dipecat|dikhianati|ditinggal|kehilangan|terjerat|konflik|musibah|tragedi|perampokan|pencurian|penipuan|pengkhianatan|utang|hutang|diusir|terluka|dipenjara|gagal|kegagalan|konfrontasi|insiden)\b/i.test(text);
 
   add(
     "Kejadian spesifik pembentuk karakter",
     specificEvent
       ? "Ditemukan indikator kejadian spesifik yang membentuk karakter."
-      : "Tidak ada kejadian spesifik yang membentuk karakter.",
+      : "Tidak ada kejadian spesifik yang membentuk karakter (hindari frasa umum tanpa peristiwa jelas).",
     specificEvent
   );
 
-  // 10. HUBUNGAN SEBAB AKIBAT
+  // 10. KUALITAS NARASI (Hindari frasa generik berulang tanpa detail)
+  const genericPhrases = (text.match(/\b(menghadapi berbagai masalah|menghadapi berbagai persoalan|menjadi pribadi yang lebih baik|tidak semua hal bisa didapatkan dengan mudah|memiliki keinginan kuat untuk menjadi seseorang yang sukses)\b/gi) || []).length;
+  const narrativeQualityOK = genericPhrases <= 1;
+
+  add(
+    "Kualitas alur & detail narasi",
+    narrativeQualityOK
+      ? "Alur narasi tidak didominasi kalimat klise generik."
+      : "Terlalu banyak kalimat generik/klise tanpa kejadian spesifik yang kuat.",
+    narrativeQualityOK
+  );
+
+  // 11. HUBUNGAN SEBAB AKIBAT
   const causeEffect = /\b(karena|sehingga|akibatnya|oleh sebab itu|disebabkan|membuatnya|hal tersebut|sebagai akibat|lantaran|maka dari itu)\b/i.test(text);
 
   add(
@@ -304,7 +321,7 @@ function checkStory() {
     causeEffect
   );
 
-  // 11. KEDEWASAAN PADA AKHIR CERITA
+  // 12. KEDEWASAAN PADA AKHIR CERITA
   const last = paragraphs[paragraphs.length - 1] || "";
   const maturityPatterns = [
     /\bbertanggung jawab\b/i,
@@ -335,7 +352,7 @@ function checkStory() {
     maturityFound
   );
 
-  // 12. KEHIDUPAN DEWASA
+  // 13. KEHIDUPAN DEWASA
   const adultActivity = /\b(bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier|menjalankan usaha|mencari nafkah|mengelola usaha|membuka usaha|menjalani profesi)\b/i.test(last);
 
   add(
@@ -346,7 +363,7 @@ function checkStory() {
     adultActivity
   );
 
-  // 13. TANDA BACA
+  // 14. TANDA BACA
   const punctuationIssues = [];
   const withoutEllipsis = raw.replace(/\.{3}|…/g, "");
 
@@ -368,7 +385,7 @@ function checkStory() {
     punctuationIssues.length === 0
   );
 
-  // 14. KATA INFORMAL
+  // 15. KATA INFORMAL
   const informal = [
     "gak", "nggak", "enggak", "banget", "kalo",
     "kayak", "gue", "lu", "udah", "emang",
@@ -386,7 +403,7 @@ function checkStory() {
     foundInformal.length === 0
   );
 
-  // 15. PANJANG CERITA
+  // 16. PANJANG CERITA
   const wordCount = getWords(raw).length;
 
   add(
@@ -397,7 +414,7 @@ function checkStory() {
     wordCount >= 150
   );
 
-  // 16. KESINAMBUNGAN ALUR
+  // 17. KESINAMBUNGAN ALUR
   const transition = /\b(kemudian|setelah itu|akhirnya|namun|meskipun|sementara itu|seiring waktu|pada akhirnya|sejak saat itu)\b/i.test(text);
 
   add(
@@ -408,7 +425,7 @@ function checkStory() {
     transition
   );
 
-  // 17. CERITA REALISTIS (Tanpa unsur fantasi)
+  // 18. CERITA REALISTIS (Tanpa unsur fantasi)
   const fantasy = /\b(naga|sihir|mantra|kerajaan ajaib|kekuatan super|peri|monster)\b/i.test(text);
 
   add(
