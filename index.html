@@ -132,7 +132,6 @@ const storyInput = document.getElementById("story");
 let lastReport = "";
 
 function normalizeText(raw) {
-  // Normalisasi newline dan hapus awalan nomor baris seperti "1. " jika ter-copy
   return raw
     .replace(/\r\n?/g, "\n")
     .replace(/^\d+\.\s*(?=\n|[ ]{5}\S|\S)/gm, "");
@@ -240,7 +239,7 @@ function checkStory() {
     hasName
   );
 
-  // 5. LATAR BELAKANG MASA KECIL (Harus muncul dan punya detail/konteks)
+  // 5. LATAR BELAKANG MASA KECIL
   const childhoodKeywords = text.match(/\b(masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak)\b/gi) || [];
   const childhoodContext = /\b(lingkungan|jalan|kampung|desa|kota|sekolah|bermain|keluarga|orang tua|ayah|ibu|kakak|adik|sakit|kekurangan|miskin|sederhana)\b/i.test(text);
   const childhoodDetailOK = childhoodKeywords.length >= 1 && childhoodContext && (paragraphs[0] || "").length >= 160;
@@ -286,31 +285,7 @@ function checkStory() {
     development
   );
 
-  // 9. KEJADIAN SPESIFIK YANG MEMBENTUK KARAKTER
-  // Harus ada peristiwa konkret, bukan sekadar kata umum seperti "masalah" atau "persoalan"
-  const specificEvent = /\b(kecelakaan|kebakaran|bangkrut|dipecat|dikhianati|ditinggal|kehilangan|terjerat|konflik|musibah|tragedi|perampokan|pencurian|penipuan|pengkhianatan|utang|hutang|diusir|terluka|dipenjara|gagal|kegagalan|konfrontasi|insiden)\b/i.test(text);
-
-  add(
-    "Kejadian spesifik pembentuk karakter",
-    specificEvent
-      ? "Ditemukan indikator kejadian spesifik yang membentuk karakter."
-      : "Tidak ada kejadian spesifik yang membentuk karakter (hindari frasa umum tanpa peristiwa jelas).",
-    specificEvent
-  );
-
-  // 10. KUALITAS NARASI (Hindari frasa generik berulang tanpa detail)
-  const genericPhrases = (text.match(/\b(menghadapi berbagai masalah|menghadapi berbagai persoalan|menjadi pribadi yang lebih baik|tidak semua hal bisa didapatkan dengan mudah|memiliki keinginan kuat untuk menjadi seseorang yang sukses)\b/gi) || []).length;
-  const narrativeQualityOK = genericPhrases <= 1;
-
-  add(
-    "Kualitas alur & detail narasi",
-    narrativeQualityOK
-      ? "Alur narasi tidak didominasi kalimat klise generik."
-      : "Terlalu banyak kalimat generik/klise tanpa kejadian spesifik yang kuat.",
-    narrativeQualityOK
-  );
-
-  // 11. HUBUNGAN SEBAB AKIBAT
+  // 9. HUBUNGAN SEBAB AKIBAT
   const causeEffect = /\b(karena|sehingga|akibatnya|oleh sebab itu|disebabkan|membuatnya|hal tersebut|sebagai akibat|lantaran|maka dari itu)\b/i.test(text);
 
   add(
@@ -321,7 +296,7 @@ function checkStory() {
     causeEffect
   );
 
-  // 12. KEDEWASAAN PADA AKHIR CERITA
+  // 10. KEDEWASAAN PADA AKHIR CERITA
   const last = paragraphs[paragraphs.length - 1] || "";
   const maturityPatterns = [
     /\bbertanggung jawab\b/i,
@@ -352,7 +327,7 @@ function checkStory() {
     maturityFound
   );
 
-  // 13. KEHIDUPAN DEWASA
+  // 11. KEHIDUPAN DEWASA
   const adultActivity = /\b(bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier|menjalankan usaha|mencari nafkah|mengelola usaha|membuka usaha|menjalani profesi)\b/i.test(last);
 
   add(
@@ -363,7 +338,7 @@ function checkStory() {
     adultActivity
   );
 
-  // 14. TANDA BACA
+  // 12. TANDA BACA
   const punctuationIssues = [];
   const withoutEllipsis = raw.replace(/\.{3}|…/g, "");
 
@@ -385,7 +360,7 @@ function checkStory() {
     punctuationIssues.length === 0
   );
 
-  // 15. KATA INFORMAL
+  // 13. KATA INFORMAL
   const informal = [
     "gak", "nggak", "enggak", "banget", "kalo",
     "kayak", "gue", "lu", "udah", "emang",
@@ -403,7 +378,7 @@ function checkStory() {
     foundInformal.length === 0
   );
 
-  // 16. PANJANG CERITA
+  // 14. PANJANG CERITA
   const wordCount = getWords(raw).length;
 
   add(
@@ -414,7 +389,7 @@ function checkStory() {
     wordCount >= 150
   );
 
-  // 17. KESINAMBUNGAN ALUR
+  // 15. KESINAMBUNGAN ALUR
   const transition = /\b(kemudian|setelah itu|akhirnya|namun|meskipun|sementara itu|seiring waktu|pada akhirnya|sejak saat itu)\b/i.test(text);
 
   add(
@@ -425,7 +400,7 @@ function checkStory() {
     transition
   );
 
-  // 18. CERITA REALISTIS (Tanpa unsur fantasi)
+  // 16. CERITA REALISTIS
   const fantasy = /\b(naga|sihir|mantra|kerajaan ajaib|kekuatan super|peri|monster)\b/i.test(text);
 
   add(
