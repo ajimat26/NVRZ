@@ -34,8 +34,9 @@ button{
   padding:12px 19px;border:0;border-radius:8px;
   cursor:pointer;font-weight:bold;
 }
+button.sm{padding:8px 13px;font-size:12px}
 .check{background:#69c9ff;color:#06111c}
-.reset,.copy{background:#263650;color:white}
+.reset,.copy,.history-btn{background:#263650;color:white}
 .danger{background:#3a1822;color:#ff8a98;border:1px solid #6b2739}
 .feedback{font-size:13px;color:#43e39b;margin-left:6px}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
@@ -66,6 +67,28 @@ button{
 .item.fail{border-color:#ff6475}
 .item b{display:block;margin-bottom:6px}
 .item small{color:#aab8d0;line-height:1.6}
+.history-card{
+  background:#080f1d;border:1px solid #263650;
+  border-radius:10px;padding:15px;margin-bottom:12px;
+}
+.history-top{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:8px;margin-bottom:8px;
+}
+.badge{
+  font-size:11px;font-weight:bold;padding:3px 9px;
+  border-radius:999px;display:inline-block;
+}
+.badge.accept{background:rgba(67,227,155,0.14);color:#43e39b;border:1px solid rgba(67,227,155,0.4)}
+.badge.denied{background:rgba(255,100,117,0.14);color:#ff8a98;border:1px solid rgba(255,100,117,0.4)}
+.history-meta{font-size:12px;color:#94a6c5}
+.history-preview{
+  font-size:13px;color:#d6e2f5;background:#0d1628;
+  border:1px solid #1e2d45;border-radius:7px;padding:11px;
+  white-space:pre-wrap;line-height:1.6;margin:8px 0 10px;
+  max-height:160px;overflow-y:auto;
+}
+.empty-history{color:#94a6c5;font-size:13px;margin:0}
 .note{font-size:12px;color:#94a6c5;line-height:1.7}
 footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
 </style>
@@ -77,7 +100,7 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
 <header>
   <h1>CS REVIEWER</h1>
   <p>Character Story Automatic Rule Checker<br>
-  Offline Version • Strict Mode • LocalStorage Plagiarism Check</p>
+  Offline Version • Strict Mode • LocalStorage History & Plagiarism Check</p>
 </header>
 
 <div class="panel">
@@ -108,9 +131,15 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
   <div class="actions">
     <button class="check" type="button" onclick="checkStory()">PERIKSA CERITA</button>
     <button class="reset" type="button" onclick="resetStory()">RESET</button>
+    <button class="history-btn" type="button" onclick="toggleHistory()">LIHAT RIWAYAT</button>
     <button class="danger" type="button" onclick="clearHistory()">HAPUS RIWAYAT</button>
     <span class="feedback" id="inputStatus"></span>
   </div>
+</div>
+
+<div class="panel" id="historyPanel" style="display:none">
+  <h2>Riwayat Character Story Tersimpan</h2>
+  <div id="historyList"></div>
 </div>
 
 <div class="panel" id="resultPanel" style="display:none">
@@ -137,7 +166,7 @@ footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
     PASS = pemeriksaan lolos.
     FAILED = pelanggaran aturan (langsung DENIED).
     Mode Ketat: Tidak ada toleransi. Semua aturan wajib PASS untuk mendapatkan ACCEPT.
-    Riwayat CS disimpan di localStorage browser untuk mendeteksi teks yang 100% sama meski nama diganti.
+    Riwayat CS disimpan di localStorage browser untuk melihat cerita yang pernah diperiksa dan mendeteksi teks yang 100% sama meski nama diganti.
   </p>
 </div>
 
@@ -189,15 +218,12 @@ function normalizeForPlagiarism(raw) {
     });
   }
 
-  // Samarkan juga pola nama setelah "bernama" jika masih ada
   normalized = normalized.replace(/\bbernama\s+[a-zà-öø-þ'-]+(?:\s+[a-zà-öø-þ'-]+){0,3}/gi, "bernama [NAMA]");
 
-  // Samarkan urutan 1-4 kata berkapital di teks asli sebelum lowercase agar ganti nama tetap terdeteksi
   const originalCleaned = normalizeText(raw);
   const capSequences = originalCleaned.match(/\b[A-ZÀ-ÖØ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+){0,3}\b/gu) || [];
   capSequences.forEach(seq => {
     const lowerSeq = seq.toLowerCase();
-    // Hindari mengganti nama bulan atau nama tempat umum jika hanya 1 kata
     const commonSingleWords = new Set([
       "januari", "februari", "maret", "april", "mei", "juni", "juli",
       "agustus", "september", "oktober", "november", "desember",
@@ -211,7 +237,6 @@ function normalizeForPlagiarism(raw) {
     }
   });
 
-  // Padatkan spasi/newline dan tanda baca agar 100% sama meski spasi/format sedikit berbeda
   return normalized
     .replace(/\s+/g, " ")
     .replace(/\s*([,.!?;:])\s*/g, "$1 ")
@@ -235,13 +260,129 @@ function saveHistory(list) {
   }
 }
 
-function updateHistoryCount() {
+function formatTime(isoString) {
+  if (!isoString) return "-";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  return date.toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function renderHistoryList() {
+  const listEl = document.getElementById("historyList");
+  const history = loadHistory().slice().reverse();
+
   document.getElementById("historyCount").textContent = loadHistory().length;
+
+  if (!history.length) {
+    listEl.innerHTML = '<p class="empty-history">Belum ada riwayat Character Story yang tersimpan.</p>';
+    return;
+  }
+
+  listEl.innerHTML = "";
+
+  history.forEach((item, reversedIndex) => {
+    const actualIndex = loadHistory().length - 1 - reversedIndex;
+    const card = document.createElement("div");
+    card.className = "history-card";
+
+    const top = document.createElement("div");
+    top.className = "history-top";
+
+    const leftInfo = document.createElement("div");
+    const nameTitle = document.createElement("strong");
+    nameTitle.textContent = item.name || "Tanpa Nama";
+
+    const statusBadge = document.createElement("span");
+    const isAcc = item.status === "ACCEPT";
+    statusBadge.className = "badge " + (isAcc ? "accept" : "denied");
+    statusBadge.style.marginLeft = "8px";
+    statusBadge.textContent = item.status || "DENIED";
+
+    const meta = document.createElement("div");
+    meta.className = "history-meta";
+    meta.style.marginTop = "4px";
+    meta.textContent = `Diperiksa: ${formatTime(item.checkedAt)}`;
+
+    leftInfo.appendChild(nameTitle);
+    leftInfo.appendChild(statusBadge);
+    leftInfo.appendChild(meta);
+
+    const btnGroup = document.createElement("div");
+    btnGroup.className = "actions";
+    btnGroup.style.marginTop = "0";
+
+    const loadBtn = document.createElement("button");
+    loadBtn.type = "button";
+    loadBtn.className = "history-btn sm";
+    loadBtn.textContent = "MUAT KE EDITOR";
+    loadBtn.onclick = () => loadStoryFromHistory(actualIndex);
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "danger sm";
+    delBtn.textContent = "HAPUS";
+    delBtn.onclick = () => deleteHistoryItem(actualIndex);
+
+    btnGroup.appendChild(loadBtn);
+    btnGroup.appendChild(delBtn);
+
+    top.appendChild(leftInfo);
+    top.appendChild(btnGroup);
+
+    const preview = document.createElement("div");
+    preview.className = "history-preview";
+    preview.textContent = item.storyText || "(Teks tidak tersimpan pada entri lama)";
+
+    card.appendChild(top);
+    card.appendChild(preview);
+    listEl.appendChild(card);
+  });
+}
+
+function toggleHistory() {
+  const panel = document.getElementById("historyPanel");
+  const isHidden = panel.style.display === "none";
+  if (isHidden) {
+    renderHistoryList();
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth" });
+  } else {
+    panel.style.display = "none";
+  }
+}
+
+function loadStoryFromHistory(index) {
+  const history = loadHistory();
+  const entry = history[index];
+  if (!entry || !entry.storyText) return;
+
+  storyInput.value = entry.storyText;
+  updateStats();
+  storyInput.scrollIntoView({ behavior: "smooth" });
+  storyInput.focus();
+
+  const statusEl = document.getElementById("inputStatus");
+  statusEl.style.color = "#43e39b";
+  statusEl.textContent = `CS "${entry.name || "Tanpa Nama"}" dimuat ke editor.`;
+}
+
+function deleteHistoryItem(index) {
+  const history = loadHistory();
+  if (index < 0 || index >= history.length) return;
+  history.splice(index, 1);
+  saveHistory(history);
+  renderHistoryList();
 }
 
 function clearHistory() {
   localStorage.removeItem(HISTORY_KEY);
-  updateHistoryCount();
+  renderHistoryList();
   const statusEl = document.getElementById("inputStatus");
   statusEl.style.color = "#43e39b";
   statusEl.textContent = "Riwayat CS di localStorage telah dihapus.";
@@ -255,7 +396,7 @@ function updateStats() {
   document.getElementById("words").textContent = words.length;
   document.getElementById("chars").textContent = raw.length;
   document.getElementById("paragraphs").textContent = paragraphs.length;
-  updateHistoryCount();
+  document.getElementById("historyCount").textContent = loadHistory().length;
 }
 
 storyInput.addEventListener("input", () => {
@@ -307,18 +448,6 @@ function checkStory() {
     !isDuplicate,
     "Hasil copy-paste (isi 100% sama, hanya beda nama)."
   );
-
-  // Simpan signature CS ke localStorage
-  const currentName = extractCharacterName(raw) || "Tanpa Nama";
-  if (!isDuplicate) {
-    history.push({
-      name: currentName,
-      signature,
-      checkedAt: new Date().toISOString()
-    });
-    saveHistory(history);
-    updateHistoryCount();
-  }
 
   // 1. JUMLAH PARAGRAF
   add(
@@ -526,9 +655,24 @@ function checkStory() {
 
   // HASIL AKHIR: WAJIB 0 FAILED (TANPA TOLERANSI)
   const passed = failed === 0;
+  const finalStatus = passed ? "ACCEPT" : "DENIED";
+
+  // Simpan ke riwayat localStorage jika bukan duplikat
+  const currentName = extractCharacterName(raw) || "Tanpa Nama";
+  if (!isDuplicate) {
+    history.push({
+      name: currentName,
+      status: finalStatus,
+      storyText: raw,
+      signature,
+      checkedAt: new Date().toISOString()
+    });
+    saveHistory(history);
+    renderHistoryList();
+  }
 
   const resultTitle = document.getElementById("resultTitle");
-  resultTitle.textContent = passed ? "ACCEPT" : "DENIED";
+  resultTitle.textContent = finalStatus;
   resultTitle.className = passed ? "accept" : "denied";
 
   document.getElementById("resultDescription").textContent = passed
@@ -572,7 +716,7 @@ function checkStory() {
   });
 
   lastReport =
-    `HASIL CS REVIEWER (STRICT): ${passed ? "ACCEPT" : "DENIED"}\n` +
+    `HASIL CS REVIEWER (STRICT): ${finalStatus}\n` +
     `Total Kesalahan: ${failed}\n` +
     (!passed && shortReasons.length
       ? `Alasan Singkat:\n${shortReasons.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\n`
