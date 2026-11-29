@@ -4,693 +4,757 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Component Profit Calculator</title>
+<title>Character Story Checker</title>
 
 <style>
-:root {
-  --bg:#f5f3ee;
-  --card:#fffefa;
-  --text:#343b35;
-  --muted:#858c83;
-  --green:#67816d;
-  --green-dark:#506b56;
-  --light:#eaf0e8;
-  --border:#e8e5dc;
-  --red:#c46e65;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
-* {box-sizing:border-box}
+
 body {
-  margin:0;
-  padding:25px 15px 45px;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+    background: #0b0e14;
+    color: #e8edf5;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
 }
-.container {max-width:950px;margin:auto}
-header {margin-bottom:25px}
-.tag {
-  display:inline-block;
-  padding:7px 12px;
-  background:var(--light);
-  color:var(--green-dark);
-  border-radius:20px;
-  font-size:12px;
-  font-weight:bold;
-  margin-bottom:12px;
+
+header {
+    padding: 25px 8%;
+    border-bottom: 1px solid #252c38;
+    background: #10151e;
 }
-h1 {font-size:30px;margin:0 0 8px}
-header p {color:var(--muted);line-height:1.6;margin:0}
-.grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:18px;
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    color: #69c9ff;
 }
-.card {
-  background:var(--card);
-  padding:22px;
-  border:1px solid var(--border);
-  border-radius:18px;
-  box-shadow:0 8px 28px rgba(65,76,63,.07);
+
+.logo span {
+    color: white;
 }
-.card h2 {font-size:17px;margin:0 0 18px}
-.field {margin-bottom:16px}
+
+header p {
+    color: #8995a7;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.heading p {
+    color: #929eaf;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.panel {
+    background: #121925;
+    border: 1px solid #283345;
+    border-radius: 12px;
+    padding: 23px;
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    font-size: 17px;
+    margin-bottom: 17px;
+}
+
 label {
-  display:block;
-  font-size:13px;
-  font-weight:bold;
-  margin-bottom:8px;
+    display: block;
+    color: #aab6c8;
+    font-size: 13px;
+    margin-bottom: 8px;
 }
-input {
-  width:100%;
-  padding:13px;
-  border:1px solid var(--border);
-  background:#fff;
-  border-radius:10px;
-  outline:none;
-  font-size:15px;
-  color:var(--text);
+
+input, textarea {
+    width: 100%;
+    background: #0b111b;
+    border: 1px solid #303c4e;
+    border-radius: 7px;
+    padding: 12px;
+    color: white;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    margin-bottom: 16px;
 }
-input:focus {border-color:var(--green)}
-.hint {color:var(--muted);font-size:11px;margin-top:6px}
-.button {
-  border:none;
-  border-radius:10px;
-  padding:13px 16px;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
+
+input:focus, textarea:focus {
+    border-color: #69c9ff;
 }
-.primary {background:var(--green);color:white;width:100%}
-.secondary {background:var(--light);color:var(--green-dark)}
-.danger {background:#f8e9e6;color:var(--red)}
-.button-row {display:flex;gap:9px;margin-top:12px}
-.button-row button {flex:1}
-.result {
-  margin-top:17px;
-  padding:17px;
-  background:var(--light);
-  border-radius:13px;
+
+textarea {
+    min-height: 300px;
+    resize: vertical;
+    line-height: 1.8;
+    white-space: pre-wrap;
 }
-.result-row {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:9px 0;
-  font-size:13px;
-  border-bottom:1px solid rgba(103,129,109,.15);
+
+textarea::placeholder {
+    color: #647187;
 }
-.result-row:last-child {border:none}
-.profit-box {
-  margin-top:13px;
-  background:white;
-  padding:15px;
-  border-radius:12px;
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 12px 19px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 4px 4px 4px 0;
 }
-.profit-box span {
-  display:block;
-  color:var(--muted);
-  font-size:12px;
-  margin-bottom:7px;
+
+.primary {
+    background: #69c9ff;
+    color: #08121b;
 }
-.profit-box strong {
-  color:var(--green-dark);
-  font-size:25px;
+
+.secondary {
+    background: #263448;
+    color: white;
 }
-.history {margin-top:20px}
-.history-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-bottom:15px;
+
+button:hover {
+    opacity: .85;
 }
-.history-header h2 {margin:0}
-.history-item {
-  padding:15px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  margin-bottom:10px;
-  background:#fff;
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
 }
-.history-top {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:9px;
+
+.stat {
+    background: #0b111b;
+    padding: 17px;
+    border: 1px solid #283345;
+    border-radius: 8px;
 }
-.history-top strong {font-size:14px}
-.history-top small {color:var(--muted);font-size:11px}
-.history-details {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px 18px;
-  font-size:12px;
-  color:var(--muted);
+
+.stat strong {
+    font-size: 23px;
+    display: block;
+    margin-bottom: 5px;
+    color: #69c9ff;
 }
-.history-profit {color:var(--green-dark);font-weight:bold}
-.empty {
-  text-align:center;
-  color:var(--muted);
-  padding:28px 10px;
-  font-size:13px;
+
+.stat small {
+    color: #929eaf;
 }
-.modal {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:10;
-  background:rgba(35,43,36,.45);
-  padding:18px;
-  align-items:center;
-  justify-content:center;
+
+.result-item {
+    padding: 13px;
+    border-bottom: 1px solid #293444;
+    font-size: 13px;
+    line-height: 1.6;
 }
-.modal.show {display:flex}
-.modal-content {
-  background:var(--card);
-  padding:23px;
-  border-radius:18px;
-  width:100%;
-  max-width:420px;
+
+.result-item:last-child {
+    border: none;
 }
-.modal-content h2 {margin-top:0}
-.modal-content p {color:var(--muted);font-size:13px;line-height:1.5}
-.modal-summary {
-  background:var(--light);
-  border-radius:12px;
-  padding:14px;
-  margin:15px 0;
+
+.pass { color: #55d99a; }
+.fail { color: #ff7373; }
+.warn { color: #ffc66b; }
+
+.result-title {
+    font-weight: bold;
+    margin-bottom: 4px;
 }
-.modal-summary div {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:7px 0;
-  font-size:13px;
+
+.progress {
+    background: #263448;
+    height: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
 }
-.modal-actions {display:flex;gap:10px}
-.modal-actions button {flex:1}
-.calculator-display {
-  width:100%;
-  padding:15px;
-  margin-bottom:12px;
-  border-radius:10px;
-  background:var(--light);
-  text-align:right;
-  font-size:23px;
-  font-weight:bold;
-  min-height:55px;
-  overflow:hidden;
+
+.progress div {
+    height: 100%;
+    width: 0%;
+    background: #69c9ff;
+    transition: width .3s;
 }
-.calc-buttons {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:8px;
+
+.ai-score {
+    font-size: 30px;
+    font-weight: bold;
+    color: #69c9ff;
 }
-.calc-buttons button {
-  padding:15px 5px;
-  border:none;
-  border-radius:9px;
-  background:#f0eee8;
-  font-size:16px;
-  cursor:pointer;
-  color:var(--text);
+
+.note {
+    color: #8995a7;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
 }
-.calc-buttons button.operator {
-  background:var(--light);
-  color:var(--green-dark);
-  font-weight:bold;
+
+.check-confirm {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 12px 0;
+    font-size: 13px;
+    color: #b7c3d3;
 }
-.calc-buttons button.equal {background:var(--green);color:white}
+
+.check-confirm input {
+    width: auto;
+    margin: 2px 0;
+}
+
 footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-  margin-top:25px;
+    text-align: center;
+    padding: 30px;
+    color: #68758a;
+    font-size: 12px;
 }
-@media(max-width:700px) {
-  .grid {grid-template-columns:1fr}
-  h1 {font-size:25px}
-  .card {padding:18px}
+
+@media(max-width:600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .panel {
+        padding: 16px;
+    }
 }
 </style>
 </head>
 
 <body>
-<div class="container">
 
 <header>
-  <div class="tag">COMPONENT MANAGEMENT</div>
-  <h1>Profit Calculator</h1>
-  <p>Hitung modal, omzet, dan keuntungan komponen dengan mudah.</p>
+    <div class="logo">CS <span>CHECKER</span></div>
+    <p>Character Story Review & Validation System</p>
 </header>
 
-<div class="grid">
+<div class="container">
 
-<section class="card">
-  <h2>Perhitungan Komponen</h2>
-
-  <div class="field">
-    <label>Jumlah Komponen</label>
-    <input id="qty" type="number" min="1" value="64">
-  </div>
-
-  <div class="field">
-    <label>Modal per Komponen ($)</label>
-    <input id="cost" type="number" min="0" step="0.01" value="0.60">
-  </div>
-
-  <div class="field">
-    <label>Harga Jual per Komponen ($)</label>
-    <input id="sell" type="number" min="0" step="0.01" value="0.90">
-    <div class="hint">Harga jual default sudah diubah menjadi $0.90.</div>
-  </div>
-
-  <div class="field">
-    <label>Biaya Tambahan ($)</label>
-    <input id="extra" type="number" min="0" step="0.01" value="0">
-  </div>
-
-  <button class="button primary" onclick="calculate()">
-    Hitung Keuntungan
-  </button>
-
-  <div class="result" id="result" style="display:none">
-    <div class="result-row">
-      <span>Modal per Komponen</span>
-      <strong id="unitCost">$0.00</strong>
-    </div>
-    <div class="result-row">
-      <span>Harga Jual per Komponen</span>
-      <strong id="unitSell">$0.00</strong>
-    </div>
-    <div class="result-row">
-      <span>Total Modal</span>
-      <strong id="totalCost">$0.00</strong>
-    </div>
-    <div class="result-row">
-      <span>Total Omzet</span>
-      <strong id="revenue">$0.00</strong>
-    </div>
-    <div class="result-row">
-      <span>Keuntungan per Komponen</span>
-      <strong id="unitProfit">$0.00</strong>
-    </div>
-    <div class="result-row">
-      <span>Margin Keuntungan</span>
-      <strong id="margin">0%</strong>
-    </div>
-    <div class="profit-box">
-      <span>Total Keuntungan Bersih</span>
-      <strong id="profit">$0.00</strong>
+    <div class="heading">
+        <h1>Character Story Checker</h1>
+        <p>
+            Periksa kualitas Character Story sebelum dikirimkan kepada
+            pihak administrator. Pastikan seluruh ketentuan telah dipenuhi.
+        </p>
     </div>
 
-    <div class="button-row">
-      <button class="button secondary" onclick="copyResult()">Salin Hasil</button>
-      <button class="button secondary" onclick="openConfirm()">Konfirmasi</button>
+    <div class="panel">
+        <h2>01. Informasi Karakter</h2>
+
+        <label>Nama lengkap karakter</label>
+        <input id="name" placeholder="Contoh: Teshawn Lanris">
+
+        <label>Nama marga / nama belakang</label>
+        <input id="surname" placeholder="Contoh: Lanris">
+
+        <label>Umur karakter pada akhir cerita</label>
+        <input id="age" type="number" min="0" placeholder="Contoh: 19">
+
+        <label>Tanggal lahir karakter</label>
+        <input id="birth" type="date">
     </div>
-  </div>
 
-  <div style="margin-top:12px">
-    <button class="button danger" style="width:100%" onclick="resetCalc()">
-      Reset Kalkulator
-    </button>
-  </div>
-</section>
+    <div class="panel">
+        <h2>02. Character Story</h2>
 
-<section class="card">
-  <h2>Kalkulator Tambahan</h2>
-  <div class="calculator-display" id="calcDisplay">0</div>
+        <label>Masukkan cerita karakter (wajib 5 paragraf)</label>
 
-  <div class="calc-buttons">
-    <button onclick="calcClear()">AC</button>
-    <button onclick="calcDelete()">DEL</button>
-    <button class="operator" onclick="calcInput('%')">%</button>
-    <button class="operator" onclick="calcInput('/')">÷</button>
+        <textarea
+            id="story"
+            spellcheck="true"
+            placeholder="     Pada suatu hari, tepatnya pada tanggal 1 Januari 2001, lahirlah seorang anak bernama...
 
-    <button onclick="calcInput('7')">7</button>
-    <button onclick="calcInput('8')">8</button>
-    <button onclick="calcInput('9')">9</button>
-    <button class="operator" onclick="calcInput('*')">×</button>
+     Paragraf kedua...
 
-    <button onclick="calcInput('4')">4</button>
-    <button onclick="calcInput('5')">5</button>
-    <button onclick="calcInput('6')">6</button>
-    <button class="operator" onclick="calcInput('-')">−</button>
+     Paragraf ketiga...
 
-    <button onclick="calcInput('1')">1</button>
-    <button onclick="calcInput('2')">2</button>
-    <button onclick="calcInput('3')">3</button>
-    <button class="operator" onclick="calcInput('+')">+</button>
+     Paragraf keempat...
 
-    <button onclick="calcInput('0')">0</button>
-    <button onclick="calcInput('.')">.</button>
-    <button onclick="calcClear()">C</button>
-    <button class="equal" onclick="calcEqual()">=</button>
-  </div>
-</section>
+     Paragraf kelima..."
+        ></textarea>
+
+        <button class="primary" onclick="checkStory()">
+            PERIKSA CHARACTER STORY
+        </button>
+
+        <button class="secondary" onclick="clearAll()">
+            RESET
+        </button>
+    </div>
+
+    <div id="results" style="display:none">
+
+        <div class="panel">
+            <h2>03. Statistik Cerita</h2>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong id="paragraphCount">0</strong>
+                    <small>Jumlah paragraf</small>
+                </div>
+
+                <div class="stat">
+                    <strong id="wordCount">0</strong>
+                    <small>Jumlah kata</small>
+                </div>
+
+                <div class="stat">
+                    <strong id="sentenceCount">0</strong>
+                    <small>Jumlah kalimat</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>04. Hasil Pemeriksaan Rules</h2>
+            <div id="ruleResults"></div>
+        </div>
+
+        <div class="panel">
+            <h2>05. AI Writing Indicator</h2>
+
+            <div class="ai-score" id="aiScore">0%</div>
+
+            <div class="progress">
+                <div id="aiProgress"></div>
+            </div>
+
+            <strong id="aiLabel">Belum diperiksa</strong>
+
+            <p class="note" id="aiDetails"></p>
+
+            <p class="note">
+                Peringatan: indikator ini menggunakan analisis pola
+                sederhana seperti pengulangan kata, keseragaman kalimat,
+                dan penggunaan kata transisi. Hasilnya tidak dapat
+                memastikan apakah cerita ditulis oleh AI atau manusia.
+            </p>
+        </div>
+
+        <div class="panel">
+            <h2>06. Pemeriksaan Manual</h2>
+
+            <label class="check-confirm">
+                <input type="checkbox" class="manual">
+                Cerita berdasarkan latar belakang yang masuk akal
+                dan tidak mengada-ada.
+            </label>
+
+            <label class="check-confirm">
+                <input type="checkbox" class="manual">
+                Kepribadian karakter jelas dan konsisten.
+            </label>
+
+            <label class="check-confirm">
+                <input type="checkbox" class="manual">
+                Alur cerita dari masa kecil hingga dewasa saling berkaitan.
+            </label>
+
+            <label class="check-confirm">
+                <input type="checkbox" class="manual">
+                Riwayat kelahiran sesuai nama dan marga karakter.
+            </label>
+
+            <label class="check-confirm">
+                <input type="checkbox" class="manual">
+                Seluruh informasi cerita sudah diperiksa kebenarannya.
+            </label>
+
+            <p class="note">
+                Pemeriksaan manual wajib dilakukan karena sistem tidak
+                dapat mengetahui kebenaran riwayat karakter hanya dari teks.
+            </p>
+        </div>
+
+    </div>
 
 </div>
-
-<section class="card history">
-  <div class="history-header">
-    <h2>Riwayat Perhitungan</h2>
-    <button class="button danger" onclick="clearLogs()">Hapus Semua</button>
-  </div>
-  <div id="historyList"></div>
-</section>
 
 <footer>
-  Component Profit Calculator · Data tersimpan di perangkat ini
+    CHARACTER STORY CHECKER &bull; CS REVIEW SYSTEM
 </footer>
 
-</div>
-
-<!-- MODAL KONFIRMASI -->
-<div class="modal" id="confirmModal">
-  <div class="modal-content">
-    <h2>Konfirmasi Perhitungan</h2>
-    <p>Pastikan semua data sudah benar sebelum disimpan.</p>
-
-    <div class="modal-summary">
-      <div><span>Jumlah</span><strong id="confirmQty">0</strong></div>
-      <div><span>Modal / Komponen</span><strong id="confirmUnitCost">$0.00</strong></div>
-      <div><span>Jual / Komponen</span><strong id="confirmUnitSell">$0.00</strong></div>
-      <div><span>Total Modal</span><strong id="confirmCost">$0.00</strong></div>
-      <div><span>Total Omzet</span><strong id="confirmRevenue">$0.00</strong></div>
-      <div><span>Keuntungan</span><strong id="confirmProfit">$0.00</strong></div>
-    </div>
-
-    <div class="modal-actions">
-      <button class="button secondary" onclick="closeConfirm()">Kembali</button>
-      <button class="button primary" onclick="saveLog()">Simpan Data</button>
-    </div>
-  </div>
-</div>
-
 <script>
-// ==================================
-// LOCAL STORAGE
-// ==================================
 
-const STORAGE_KEY = "profitLogs";
-
-let logs = [];
-
-try {
-  const savedLogs = localStorage.getItem(STORAGE_KEY);
-  const parsedLogs = savedLogs ? JSON.parse(savedLogs) : [];
-  logs = Array.isArray(parsedLogs) ? parsedLogs : [];
-} catch (error) {
-  logs = [];
+function getParagraphs(text) {
+    return text.trim().split(/\n\s*\n/).filter(p => p.trim());
 }
 
-function saveLogs() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+function addResult(title, passed, description) {
+    const div = document.createElement("div");
+    div.className = "result-item";
+
+    const status = passed === true
+        ? "pass"
+        : passed === false
+        ? "fail"
+        : "warn";
+
+    const symbol = passed === true
+        ? "✓"
+        : passed === false
+        ? "✗"
+        : "!";
+
+    const heading = document.createElement("div");
+    heading.className = "result-title " + status;
+    heading.textContent = symbol + " " + title;
+
+    const detail = document.createElement("div");
+    detail.textContent = description;
+
+    div.appendChild(heading);
+    div.appendChild(detail);
+
+    document.getElementById("ruleResults").appendChild(div);
 }
 
-// ==================================
-// FORMAT DOLLAR
-// ==================================
+function checkStory() {
 
-function money(value) {
-  return "$" + Number(value).toFixed(2);
-}
+    const story = document.getElementById("story").value;
+    const name = document.getElementById("name").value.trim();
+    const surname = document.getElementById("surname").value.trim();
+    const age = Number(document.getElementById("age").value);
+    const birth = document.getElementById("birth").value;
 
-// ==================================
-// HITUNG KEUNTUNGAN
-// ==================================
-
-let currentCalculation = null;
-
-function calculate() {
-  const qty = Number(document.getElementById("qty").value);
-  const cost = Number(document.getElementById("cost").value);
-  const sell = Number(document.getElementById("sell").value);
-  const extra = Number(document.getElementById("extra").value);
-
-  if (
-    !Number.isInteger(qty) || qty <= 0 ||
-    !Number.isFinite(cost) || cost < 0 ||
-    !Number.isFinite(sell) || sell < 0 ||
-    !Number.isFinite(extra) || extra < 0
-  ) {
-    alert("Masukkan jumlah dan nominal yang valid.");
-    return;
-  }
-
-  const totalCost = qty * cost + extra;
-  const revenue = qty * sell;
-  const profit = revenue - totalCost;
-  const unitProfit = profit / qty;
-  const margin = revenue > 0 ? profit / revenue * 100 : 0;
-
-  currentCalculation = {
-    qty,
-    cost,
-    sell,
-    extra,
-    totalCost,
-    revenue,
-    profit,
-    unitProfit,
-    margin
-  };
-
-  document.getElementById("unitCost").textContent = money(cost);
-  document.getElementById("unitSell").textContent = money(sell);
-  document.getElementById("totalCost").textContent = money(totalCost);
-  document.getElementById("revenue").textContent = money(revenue);
-  document.getElementById("unitProfit").textContent = money(unitProfit);
-  document.getElementById("margin").textContent = margin.toFixed(2) + "%";
-  document.getElementById("profit").textContent = money(profit);
-
-  document.getElementById("result").style.display = "block";
-}
-
-// ==================================
-// MODAL KONFIRMASI
-// ==================================
-
-function openConfirm() {
-  if (!currentCalculation) {
-    alert("Hitung terlebih dahulu.");
-    return;
-  }
-
-  const d = currentCalculation;
-
-  document.getElementById("confirmQty").textContent = d.qty;
-  document.getElementById("confirmUnitCost").textContent = money(d.cost);
-  document.getElementById("confirmUnitSell").textContent = money(d.sell);
-  document.getElementById("confirmCost").textContent = money(d.totalCost);
-  document.getElementById("confirmRevenue").textContent = money(d.revenue);
-  document.getElementById("confirmProfit").textContent = money(d.profit);
-
-  document.getElementById("confirmModal").classList.add("show");
-}
-
-function closeConfirm() {
-  document.getElementById("confirmModal").classList.remove("show");
-}
-
-// ==================================
-// SIMPAN RIWAYAT
-// ==================================
-
-function saveLog() {
-  if (!currentCalculation) return;
-
-  logs.unshift({
-    id: Date.now(),
-    date: new Date().toLocaleString("id-ID"),
-    ...currentCalculation
-  });
-
-  saveLogs();
-  renderLogs();
-  closeConfirm();
-  resetCalc();
-
-  alert("Data berhasil disimpan!");
-}
-
-// ==================================
-// TAMPILKAN RIWAYAT
-// ==================================
-
-function renderLogs() {
-  const container = document.getElementById("historyList");
-
-  if (logs.length === 0) {
-    container.innerHTML = `
-      <div class="empty">Belum ada riwayat perhitungan.</div>
-    `;
-    return;
-  }
-
-  container.innerHTML = logs.map(item => `
-    <div class="history-item">
-      <div class="history-top">
-        <strong>${Number(item.qty).toLocaleString("id-ID")} Komponen</strong>
-        <small>${escapeHTML(item.date)}</small>
-      </div>
-
-      <div class="history-details">
-        <span>Modal/unit: ${money(item.cost)}</span>
-        <span>Jual/unit: ${money(item.sell)}</span>
-        <span>Modal: ${money(item.totalCost)}</span>
-        <span>Omzet: ${money(item.revenue)}</span>
-        <span class="history-profit">
-          Untung: ${money(item.profit)}
-        </span>
-      </div>
-    </div>
-  `).join("");
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-// ==================================
-// HAPUS RIWAYAT
-// ==================================
-
-function clearLogs() {
-  if (logs.length === 0) {
-    alert("Belum ada riwayat untuk dihapus.");
-    return;
-  }
-
-  if (confirm("Yakin ingin menghapus semua riwayat?")) {
-    logs = [];
-    saveLogs();
-    renderLogs();
-  }
-}
-
-// ==================================
-// RESET KALKULATOR
-// ==================================
-
-function resetCalc() {
-  document.getElementById("qty").value = 64;
-  document.getElementById("cost").value = 0.60;
-  document.getElementById("sell").value = 0.90;
-  document.getElementById("extra").value = 0;
-
-  document.getElementById("result").style.display = "none";
-  currentCalculation = null;
-}
-
-// ==================================
-// SALIN HASIL
-// ==================================
-
-function copyResult() {
-  if (!currentCalculation) return;
-
-  const d = currentCalculation;
-
-  const text = [
-    "COMPONENT PROFIT REPORT",
-    "Jumlah: " + d.qty,
-    "Modal per komponen: " + money(d.cost),
-    "Harga jual per komponen: " + money(d.sell),
-    "Total modal: " + money(d.totalCost),
-    "Total omzet: " + money(d.revenue),
-    "Keuntungan: " + money(d.profit),
-    "Margin: " + d.margin.toFixed(2) + "%"
-  ].join("\n");
-
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text)
-      .then(() => alert("Hasil berhasil disalin!"))
-      .catch(() => alert("Tidak dapat menyalin hasil."));
-  } else {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    document.body.appendChild(textarea);
-    textarea.select();
-
-    try {
-      document.execCommand("copy");
-      alert("Hasil berhasil disalin!");
-    } catch (error) {
-      alert("Tidak dapat menyalin hasil.");
+    if (!story.trim()) {
+        alert("Silakan masukkan Character Story terlebih dahulu.");
+        return;
     }
 
-    textarea.remove();
-  }
+    document.getElementById("results").style.display = "block";
+
+    const paragraphs = getParagraphs(story);
+    const words = story.trim().split(/\s+/).filter(Boolean);
+    const sentences = story.match(/[^.!?]+[.!?]+/g) || [];
+
+    document.getElementById("paragraphCount").textContent =
+        paragraphs.length;
+
+    document.getElementById("wordCount").textContent =
+        words.length;
+
+    document.getElementById("sentenceCount").textContent =
+        sentences.length;
+
+    const output = document.getElementById("ruleResults");
+    output.innerHTML = "";
+
+    // 1. Jumlah paragraf
+    addResult(
+        "Jumlah paragraf",
+        paragraphs.length === 5,
+        "Ditemukan " + paragraphs.length +
+        " paragraf. Ketentuan adalah tepat 5 paragraf."
+    );
+
+    // 2. Indentasi lima spasi
+    const indentation = paragraphs.every(p => {
+        const firstLine = p.split("\n")[0];
+        return /^ {5}(?! )/.test(firstLine);
+    });
+
+    addResult(
+        "Indentasi paragraf",
+        indentation,
+        indentation
+        ? "Setiap paragraf menggunakan lima spasi di awal."
+        : "Pastikan setiap paragraf diawali tepat lima spasi."
+    );
+
+    // 3. Umur
+    addResult(
+        "Umur akhir karakter",
+        age >= 18 && age <= 120,
+        age >= 18
+        ? "Umur akhir karakter: " + age + " tahun."
+        : "Umur akhir karakter wajib minimal 18 tahun."
+    );
+
+    // 4. Nama marga
+    const surnameValid = name && surname &&
+        name.toLowerCase().split(/\s+/).includes(surname.toLowerCase());
+
+    addResult(
+        "Kesesuaian nama marga",
+        surnameValid,
+        surnameValid
+        ? "Nama marga ditemukan dalam nama lengkap."
+        : "Periksa kembali nama lengkap dan nama marganya."
+    );
+
+    // 5. Tanggal lahir
+    addResult(
+        "Informasi tanggal lahir",
+        birth !== "",
+        birth
+        ? "Tanggal lahir telah diisi: " + birth
+        : "Tanggal lahir belum diisi."
+    );
+
+    // 6. Tanda baca
+    const punctuationIssues = [];
+
+    if (/\s+[,.!?]/.test(story))
+        punctuationIssues.push("Terdapat spasi sebelum tanda baca.");
+
+    if (/[,.!?]{2,}/.test(story))
+        punctuationIssues.push("Terdapat tanda baca berulang.");
+
+    if (/[a-zA-Z0-9][A-Z][a-z]/.test(story))
+        punctuationIssues.push("Periksa penggunaan huruf kapital.");
+
+    if (!/[.!?]["')\]]?\s*$/.test(story.trim()))
+        punctuationIssues.push("Cerita belum diakhiri tanda baca.");
+
+    addResult(
+        "Penggunaan tanda baca",
+        punctuationIssues.length === 0,
+        punctuationIssues.length
+        ? punctuationIssues.join(" ")
+        : "Tidak ditemukan masalah tanda baca dasar."
+    );
+
+    // 7. Awal cerita
+    const opening = paragraphs[0] || "";
+    const birthWords = /lahir|dilahirkan|kelahiran/i.test(opening);
+
+    addResult(
+        "Awal kelahiran karakter",
+        birthWords,
+        birthWords
+        ? "Paragraf pertama membahas kelahiran karakter."
+        : "Pastikan paragraf pertama menjelaskan kelahiran karakter."
+    );
+
+    // 8. Perjalanan masa kecil hingga dewasa
+    const childhood = /anak-anak|masa kecil|kecil|kanak-kanak/i.test(story);
+    const adulthood = /dewasa|remaja|pekerjaan|bekerja|berusia 18|berusia 19/i.test(story);
+
+    addResult(
+        "Perjalanan kehidupan",
+        childhood && adulthood,
+        childhood && adulthood
+        ? "Ditemukan indikator masa kecil dan kehidupan dewasa."
+        : "Pastikan latar belakang masa kecil dan dewasa dijelaskan."
+    );
+
+    // 9. Alur dan kepribadian
+    const personality = /pendiam|ramah|pemalu|periang|tegas|sabar|emosional|mandiri|tertutup|terbuka|pemarah|baik hati/i.test(story);
+
+    addResult(
+        "Kepribadian karakter",
+        personality,
+        personality
+        ? "Ditemukan deskripsi kepribadian. Konsistensinya tetap perlu diperiksa."
+        : "Belum ditemukan indikator kepribadian karakter."
+    );
+
+    // 10. Pemeriksaan bahasa sederhana
+    const casualWords = /\b(gak|nggak|enggak|banget|kalo|kayak|gue|lu|aja|udah|emang)\b/i.test(story);
+
+    addResult(
+        "Bahasa Indonesia baku",
+        !casualWords,
+        casualWords
+        ? "Ditemukan kata tidak baku. Periksa kembali pilihan kata."
+        : "Tidak ditemukan beberapa kata tidak baku yang umum."
+    );
+
+    // 11. Kalimat terlalu panjang
+    const longSentences = sentences.filter(s =>
+        s.trim().split(/\s+/).length > 35
+    );
+
+    addResult(
+        "Efektivitas kalimat",
+        longSentences.length === 0,
+        longSentences.length
+        ? "Ditemukan " + longSentences.length +
+          " kalimat panjang. Pertimbangkan untuk membaginya."
+        : "Tidak ditemukan kalimat yang terlalu panjang berdasarkan batas sederhana."
+    );
+
+    // AI indicator
+    detectAI(story);
+
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth"
+    });
 }
 
-// ==================================
-// KALKULATOR TAMBAHAN
-// ==================================
+function detectAI(text) {
 
-let calcValue = "0";
+    const words = text.toLowerCase().match(/\b[\p{L}]+\b/gu) || [];
 
-function updateDisplay() {
-  document.getElementById("calcDisplay").textContent = calcValue;
-}
+    let score = 0;
+    let reasons = [];
 
-function calcInput(value) {
-  if (calcValue === "Error") calcValue = "0";
-
-  if (calcValue === "0" && /[0-9.]/.test(value)) {
-    calcValue = value;
-  } else {
-    calcValue += value;
-  }
-
-  updateDisplay();
-}
-
-function calcClear() {
-  calcValue = "0";
-  updateDisplay();
-}
-
-function calcDelete() {
-  calcValue = calcValue.slice(0, -1) || "0";
-  updateDisplay();
-}
-
-function calcEqual() {
-  try {
-    if (!/^[0-9+\-*/%.() ]+$/.test(calcValue)) {
-      throw new Error("Input tidak valid");
+    if (words.length < 100) {
+        reasons.push("Teks terlalu pendek untuk analisis pola yang lebih bermakna.");
     }
 
-    const result = Function('"use strict"; return (' + calcValue + ')')();
+    // Pengulangan kata
+    const frequencies = {};
 
-    if (!Number.isFinite(result)) {
-      throw new Error("Hasil tidak valid");
+    words.forEach(word => {
+        frequencies[word] = (frequencies[word] || 0) + 1;
+    });
+
+    const repeated = Object.values(frequencies)
+        .filter(count => count >= 6).length;
+
+    if (repeated > 3) {
+        score += 20;
+        reasons.push("Terdapat pengulangan beberapa kata yang cukup tinggi.");
     }
 
-    calcValue = String(Number(result.toFixed(8)));
-    updateDisplay();
+    // Keseragaman kalimat
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
 
-  } catch (error) {
-    calcValue = "Error";
-    updateDisplay();
-    setTimeout(calcClear, 1000);
-  }
+    if (sentences.length >= 5) {
+
+        const lengths = sentences.map(s =>
+            s.trim().split(/\s+/).length
+        );
+
+        const average = lengths.reduce((a,b) => a+b, 0) / lengths.length;
+
+        const variance = lengths.reduce((sum,n) =>
+            sum + Math.pow(n-average,2), 0
+        ) / lengths.length;
+
+        if (variance < 12) {
+            score += 20;
+            reasons.push("Panjang kalimat terlihat cukup seragam.");
+        }
+    }
+
+    // Kata transisi
+    const transitions = [
+        "selain itu",
+        "oleh karena itu",
+        "dengan demikian",
+        "pada akhirnya",
+        "di sisi lain",
+        "seiring berjalannya waktu",
+        "hal tersebut",
+        "tidak hanya itu"
+    ];
+
+    let transitionCount = 0;
+
+    transitions.forEach(word => {
+        const regex = new RegExp(word, "gi");
+        transitionCount += (text.match(regex) || []).length;
+    });
+
+    if (transitionCount >= 5) {
+        score += 20;
+        reasons.push("Penggunaan kata transisi berulang cukup sering.");
+    }
+
+    // Struktur kalimat pembuka yang repetitif
+    const openings = sentences.map(s =>
+        s.trim().toLowerCase().split(/\s+/).slice(0,2).join(" ")
+    );
+
+    if (new Set(openings).size < openings.length * 0.6 &&
+        openings.length >= 5) {
+        score += 20;
+        reasons.push("Pola pembukaan kalimat cenderung berulang.");
+    }
+
+    // Frasa generik
+    const generic = [
+        "sejak kecil",
+        "seiring berjalannya waktu",
+        "pada akhirnya",
+        "merupakan sosok",
+        "memiliki kepribadian",
+        "dalam kehidupan sehari-hari"
+    ];
+
+    let genericCount = 0;
+
+    generic.forEach(phrase => {
+        const regex = new RegExp(phrase, "gi");
+        genericCount += (text.match(regex) || []).length;
+    });
+
+    if (genericCount >= 4) {
+        score += 20;
+        reasons.push("Ditemukan beberapa frasa generik yang sering digunakan.");
+    }
+
+    score = Math.min(score, 100);
+
+    document.getElementById("aiScore").textContent = score + "%";
+
+    document.getElementById("aiProgress").style.width = score + "%";
+
+    let label = "";
+
+    if (words.length < 100) {
+        label = "Data belum cukup";
+    } else if (score < 20) {
+        label = "Indikasi pola AI rendah";
+    } else if (score < 50) {
+        label = "Indikasi pola AI sedang";
+    } else {
+        label = "Indikasi pola AI tinggi";
+    }
+
+    document.getElementById("aiLabel").textContent = label;
+
+    document.getElementById("aiDetails").textContent =
+        reasons.length
+        ? reasons.join(" ")
+        : "Tidak ditemukan indikator pola yang diperiksa.";
+
 }
 
-// ==================================
-// SAAT HALAMAN DIBUKA
-// ==================================
+function clearAll() {
 
-renderLogs();
+    if (!confirm("Yakin ingin menghapus seluruh data?")) return;
+
+    document.getElementById("name").value = "";
+    document.getElementById("surname").value = "";
+    document.getElementById("age").value = "";
+    document.getElementById("birth").value = "";
+    document.getElementById("story").value = "";
+
+    document.querySelectorAll(".manual").forEach(check => {
+        check.checked = false;
+    });
+
+    document.getElementById("results").style.display = "none";
+}
 
 </script>
+
 </body>
-  </html>
-  
+</html>
