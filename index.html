@@ -4,757 +4,389 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Character Story Checker</title>
-
+<title>CS Reviewer - Character Story</title>
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+*{box-sizing:border-box}
+body{
+  margin:0;padding:25px;
+  background:#080d17;color:#e8efff;
+  font-family:Arial,sans-serif;
 }
-
-body {
-    background: #0b0e14;
-    color: #e8edf5;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
+.container{max-width:950px;margin:auto}
+header{text-align:center;margin:20px 0 30px}
+header h1{color:#69c9ff;letter-spacing:2px}
+header p{color:#94a6c5}
+.panel{
+  background:#111a2b;border:1px solid #263650;
+  border-radius:14px;padding:22px;margin-bottom:18px;
 }
-
-header {
-    padding: 25px 8%;
-    border-bottom: 1px solid #252c38;
-    background: #10151e;
+h2{font-size:18px;color:#69c9ff;margin-top:0}
+textarea{
+  width:100%;min-height:330px;resize:vertical;
+  padding:16px;border-radius:9px;
+  border:1px solid #344765;background:#080f1d;
+  color:white;font-size:14px;line-height:1.8;
+  outline:none;
 }
-
-.logo {
-    font-size: 21px;
-    font-weight: bold;
-    color: #69c9ff;
+textarea:focus{border-color:#69c9ff}
+button{
+  padding:12px 19px;border:0;border-radius:8px;
+  cursor:pointer;font-weight:bold;margin:10px 7px 0 0;
 }
-
-.logo span {
-    color: white;
+.check{background:#69c9ff;color:#06111c}
+.reset{background:#263650;color:white}
+.copy{background:#263650;color:white}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}
+.stat{
+  flex:1;min-width:130px;background:#080f1d;
+  border:1px solid #263650;padding:13px;border-radius:8px;
 }
-
-header p {
-    color: #8995a7;
-    font-size: 12px;
-    margin-top: 7px;
+.stat small{display:block;color:#94a6c5;margin-bottom:7px}
+.stat strong{font-size:20px}
+.result{
+  text-align:center;padding:22px;border-radius:10px;
+  margin-bottom:15px;background:#080f1d;
 }
-
-.container {
-    width: 90%;
-    max-width: 1100px;
-    margin: 35px auto;
+.result h1{margin:0;font-size:32px}
+.accept{color:#43e39b}
+.denied{color:#ff6475}
+.item{
+  padding:12px;margin:8px 0;border-radius:7px;
+  background:#080f1d;border-left:4px solid #43e39b;
 }
-
-.heading {
-    margin-bottom: 25px;
-}
-
-.heading h1 {
-    font-size: 27px;
-    margin-bottom: 9px;
-}
-
-.heading p {
-    color: #929eaf;
-    line-height: 1.6;
-    font-size: 14px;
-}
-
-.panel {
-    background: #121925;
-    border: 1px solid #283345;
-    border-radius: 12px;
-    padding: 23px;
-    margin-bottom: 20px;
-}
-
-.panel h2 {
-    font-size: 17px;
-    margin-bottom: 17px;
-}
-
-label {
-    display: block;
-    color: #aab6c8;
-    font-size: 13px;
-    margin-bottom: 8px;
-}
-
-input, textarea {
-    width: 100%;
-    background: #0b111b;
-    border: 1px solid #303c4e;
-    border-radius: 7px;
-    padding: 12px;
-    color: white;
-    outline: none;
-    font-family: inherit;
-    font-size: 14px;
-    margin-bottom: 16px;
-}
-
-input:focus, textarea:focus {
-    border-color: #69c9ff;
-}
-
-textarea {
-    min-height: 300px;
-    resize: vertical;
-    line-height: 1.8;
-    white-space: pre-wrap;
-}
-
-textarea::placeholder {
-    color: #647187;
-}
-
-button {
-    border: none;
-    border-radius: 7px;
-    padding: 12px 19px;
-    font-weight: bold;
-    cursor: pointer;
-    margin: 4px 4px 4px 0;
-}
-
-.primary {
-    background: #69c9ff;
-    color: #08121b;
-}
-
-.secondary {
-    background: #263448;
-    color: white;
-}
-
-button:hover {
-    opacity: .85;
-}
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.stat {
-    background: #0b111b;
-    padding: 17px;
-    border: 1px solid #283345;
-    border-radius: 8px;
-}
-
-.stat strong {
-    font-size: 23px;
-    display: block;
-    margin-bottom: 5px;
-    color: #69c9ff;
-}
-
-.stat small {
-    color: #929eaf;
-}
-
-.result-item {
-    padding: 13px;
-    border-bottom: 1px solid #293444;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.result-item:last-child {
-    border: none;
-}
-
-.pass { color: #55d99a; }
-.fail { color: #ff7373; }
-.warn { color: #ffc66b; }
-
-.result-title {
-    font-weight: bold;
-    margin-bottom: 4px;
-}
-
-.progress {
-    background: #263448;
-    height: 8px;
-    border-radius: 10px;
-    overflow: hidden;
-    margin: 12px 0;
-}
-
-.progress div {
-    height: 100%;
-    width: 0%;
-    background: #69c9ff;
-    transition: width .3s;
-}
-
-.ai-score {
-    font-size: 30px;
-    font-weight: bold;
-    color: #69c9ff;
-}
-
-.note {
-    color: #8995a7;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-top: 12px;
-}
-
-.check-confirm {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    margin: 12px 0;
-    font-size: 13px;
-    color: #b7c3d3;
-}
-
-.check-confirm input {
-    width: auto;
-    margin: 2px 0;
-}
-
-footer {
-    text-align: center;
-    padding: 30px;
-    color: #68758a;
-    font-size: 12px;
-}
-
-@media(max-width:600px) {
-    .stats {
-        grid-template-columns: 1fr;
-    }
-
-    .container {
-        width: 94%;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-}
+.item.fail{border-color:#ff6475}
+.item.warn{border-color:#ffc45e}
+.item b{display:block;margin-bottom:5px}
+.item small{color:#aab8d0}
+.note{font-size:12px;color:#94a6c5;line-height:1.7}
+footer{text-align:center;color:#667894;font-size:12px;margin-top:25px}
 </style>
 </head>
-
 <body>
-
-<header>
-    <div class="logo">CS <span>CHECKER</span></div>
-    <p>Character Story Review & Validation System</p>
-</header>
-
 <div class="container">
 
-    <div class="heading">
-        <h1>Character Story Checker</h1>
-        <p>
-            Periksa kualitas Character Story sebelum dikirimkan kepada
-            pihak administrator. Pastikan seluruh ketentuan telah dipenuhi.
-        </p>
+<header>
+  <h1>CS REVIEWER</h1>
+  <p>Character Story Automatic Rule Checker</p>
+</header>
+
+<div class="panel">
+  <h2>Masukkan Character Story</h2>
+  <textarea id="story" placeholder="     Pada suatu hari, tepatnya pada tanggal ..."></textarea>
+
+  <div class="stats">
+    <div class="stat">
+      <small>Jumlah kata</small>
+      <strong id="words">0</strong>
     </div>
-
-    <div class="panel">
-        <h2>01. Informasi Karakter</h2>
-
-        <label>Nama lengkap karakter</label>
-        <input id="name" placeholder="Contoh: Teshawn Lanris">
-
-        <label>Nama marga / nama belakang</label>
-        <input id="surname" placeholder="Contoh: Lanris">
-
-        <label>Umur karakter pada akhir cerita</label>
-        <input id="age" type="number" min="0" placeholder="Contoh: 19">
-
-        <label>Tanggal lahir karakter</label>
-        <input id="birth" type="date">
+    <div class="stat">
+      <small>Jumlah karakter</small>
+      <strong id="chars">0</strong>
     </div>
-
-    <div class="panel">
-        <h2>02. Character Story</h2>
-
-        <label>Masukkan cerita karakter (wajib 5 paragraf)</label>
-
-        <textarea
-            id="story"
-            spellcheck="true"
-            placeholder="     Pada suatu hari, tepatnya pada tanggal 1 Januari 2001, lahirlah seorang anak bernama...
-
-     Paragraf kedua...
-
-     Paragraf ketiga...
-
-     Paragraf keempat...
-
-     Paragraf kelima..."
-        ></textarea>
-
-        <button class="primary" onclick="checkStory()">
-            PERIKSA CHARACTER STORY
-        </button>
-
-        <button class="secondary" onclick="clearAll()">
-            RESET
-        </button>
+    <div class="stat">
+      <small>Jumlah paragraf</small>
+      <strong id="paragraphs">0</strong>
     </div>
+  </div>
 
-    <div id="results" style="display:none">
-
-        <div class="panel">
-            <h2>03. Statistik Cerita</h2>
-
-            <div class="stats">
-                <div class="stat">
-                    <strong id="paragraphCount">0</strong>
-                    <small>Jumlah paragraf</small>
-                </div>
-
-                <div class="stat">
-                    <strong id="wordCount">0</strong>
-                    <small>Jumlah kata</small>
-                </div>
-
-                <div class="stat">
-                    <strong id="sentenceCount">0</strong>
-                    <small>Jumlah kalimat</small>
-                </div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <h2>04. Hasil Pemeriksaan Rules</h2>
-            <div id="ruleResults"></div>
-        </div>
-
-        <div class="panel">
-            <h2>05. AI Writing Indicator</h2>
-
-            <div class="ai-score" id="aiScore">0%</div>
-
-            <div class="progress">
-                <div id="aiProgress"></div>
-            </div>
-
-            <strong id="aiLabel">Belum diperiksa</strong>
-
-            <p class="note" id="aiDetails"></p>
-
-            <p class="note">
-                Peringatan: indikator ini menggunakan analisis pola
-                sederhana seperti pengulangan kata, keseragaman kalimat,
-                dan penggunaan kata transisi. Hasilnya tidak dapat
-                memastikan apakah cerita ditulis oleh AI atau manusia.
-            </p>
-        </div>
-
-        <div class="panel">
-            <h2>06. Pemeriksaan Manual</h2>
-
-            <label class="check-confirm">
-                <input type="checkbox" class="manual">
-                Cerita berdasarkan latar belakang yang masuk akal
-                dan tidak mengada-ada.
-            </label>
-
-            <label class="check-confirm">
-                <input type="checkbox" class="manual">
-                Kepribadian karakter jelas dan konsisten.
-            </label>
-
-            <label class="check-confirm">
-                <input type="checkbox" class="manual">
-                Alur cerita dari masa kecil hingga dewasa saling berkaitan.
-            </label>
-
-            <label class="check-confirm">
-                <input type="checkbox" class="manual">
-                Riwayat kelahiran sesuai nama dan marga karakter.
-            </label>
-
-            <label class="check-confirm">
-                <input type="checkbox" class="manual">
-                Seluruh informasi cerita sudah diperiksa kebenarannya.
-            </label>
-
-            <p class="note">
-                Pemeriksaan manual wajib dilakukan karena sistem tidak
-                dapat mengetahui kebenaran riwayat karakter hanya dari teks.
-            </p>
-        </div>
-
-    </div>
-
+  <button class="check" onclick="checkStory()">PERIKSA CERITA</button>
+  <button class="reset" onclick="resetStory()">RESET</button>
 </div>
 
-<footer>
-    CHARACTER STORY CHECKER &bull; CS REVIEW SYSTEM
-</footer>
+<div class="panel" id="resultPanel" style="display:none">
+  <div class="result">
+    <h1 id="resultTitle">DENIED</h1>
+    <p id="resultDescription"></p>
+  </div>
+
+  <h2>Hasil Pemeriksaan</h2>
+  <div id="checks"></div>
+  <button class="copy" onclick="copyReport()">SALIN HASIL</button>
+  <p class="note">
+    Pemeriksaan ini menggunakan aturan JavaScript sederhana, bukan AI.
+    Hasil ACCEPT berarti format dan indikator otomatis lolos, bukan jaminan
+    bahwa seluruh isi cerita sudah benar secara fakta atau makna.
+  </p>
+</div>
+
+<footer>CS REVIEWER • OFFLINE VERSION • NO API REQUIRED</footer>
+</div>
 
 <script>
+const storyInput = document.getElementById("story");
 
-function getParagraphs(text) {
-    return text.trim().split(/\n\s*\n/).filter(p => p.trim());
+function getParagraphs(raw){
+  let text = raw.replace(/\r\n?/g,"\n");
+  text = text.replace(/^(?:[ \t]*\n)+/,"");
+  text = text.replace(/(?:\n[ \t]*)+$/,"");
+
+  return text.split(/\n[ \t]*\n/).filter(p=>p.trim().length>0);
 }
 
-function addResult(title, passed, description) {
-    const div = document.createElement("div");
-    div.className = "result-item";
+function updateStats(){
+  const raw=storyInput.value;
+  const paragraphs=getParagraphs(raw);
+  const words=raw.trim().match(/\S+/g)||[];
 
-    const status = passed === true
-        ? "pass"
-        : passed === false
-        ? "fail"
-        : "warn";
+  document.getElementById("words").textContent=words.length;
+  document.getElementById("chars").textContent=raw.length;
+  document.getElementById("paragraphs").textContent=paragraphs.length;
+}
 
-    const symbol = passed === true
-        ? "✓"
-        : passed === false
-        ? "✗"
-        : "!";
+storyInput.addEventListener("input",updateStats);
 
-    const heading = document.createElement("div");
-    heading.className = "result-title " + status;
-    heading.textContent = symbol + " " + title;
+let lastReport="";
 
-    const detail = document.createElement("div");
-    detail.textContent = description;
+function checkStory(){
+  const raw=storyInput.value;
+  const paragraphs=getParagraphs(raw);
+  const text=raw.toLowerCase();
+  const checks=[];
+  let failed=0;
 
-    div.appendChild(heading);
+  function add(title,detail,status){
+    checks.push({title,detail,status});
+    if(status==="fail") failed++;
+  }
+
+  if(!raw.trim()){
+    alert("Masukkan Character Story terlebih dahulu.");
+    return;
+  }
+
+  // 1. Jumlah paragraf
+  add(
+    "Jumlah paragraf",
+    paragraphs.length===5
+      ?"Cerita memiliki tepat 5 paragraf."
+      :"Cerita harus memiliki tepat 5 paragraf. Saat ini: "+paragraphs.length+".",
+    paragraphs.length===5?"pass":"fail"
+  );
+
+  // 2. Lima spasi di awal setiap paragraf
+  const indentOK=paragraphs.every(p=>{
+    const firstLine=p.split("\n").find(line=>line.trim().length>0)||"";
+    return /^ {5}\S/.test(firstLine) && !/^ {6}/.test(firstLine);
+  });
+
+  add(
+    "Indentasi paragraf",
+    indentOK
+      ?"Setiap paragraf diawali tepat 5 spasi."
+      :"Ada paragraf yang tidak diawali tepat 5 spasi.",
+    indentOK?"pass":"fail"
+  );
+
+  // 3. Pembukaan dan tanggal lahir
+  const birthPattern=/lahir|dilahirkan|tepatnya pada tanggal|pada tanggal/i;
+  const hasBirth=birthPattern.test(paragraphs[0]||"");
+
+  add(
+    "Informasi kelahiran",
+    hasBirth
+      ?"Paragraf pertama memiliki indikator informasi kelahiran."
+      :"Paragraf pertama belum menunjukkan informasi kelahiran.",
+    hasBirth?"pass":"fail"
+  );
+
+  // 4. Nama karakter
+  const namePattern=/bernama\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+){1,3}/u;
+  const hasName=namePattern.test(paragraphs[0]||"");
+
+  add(
+    "Nama karakter",
+    hasName
+      ?"Ditemukan pola nama karakter setelah kata 'bernama'."
+      :"Nama karakter belum terdeteksi dengan pola yang diharapkan.",
+    hasName?"pass":"fail"
+  );
+
+  // 5. Masa kecil
+  const childhood=/masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak/i.test(text);
+
+  add(
+    "Latar belakang masa kecil",
+    childhood
+      ?"Ada indikator cerita masa kecil."
+      :"Belum ditemukan indikator masa kecil.",
+    childhood?"pass":"fail"
+  );
+
+  // 6. Keluarga
+  const family=/ayah|bapak|ibu|orang tua|keluarga|saudara|kakak|adik/i.test(text);
+
+  add(
+    "Latar belakang keluarga",
+    family
+      ?"Ada penyebutan anggota keluarga."
+      :"Cerita belum menunjukkan latar belakang keluarga.",
+    family?"pass":"fail"
+  );
+
+  // 7. Kepribadian
+  const personality=/pendiam|ramah|pemalu|ceria|disiplin|mandiri|jujur|sabar|pemarah|sopan|bertanggung jawab|mudah bergaul|tertutup|periang/i.test(text);
+
+  add(
+    "Kepribadian karakter",
+    personality
+      ?"Ditemukan indikator sifat atau kepribadian."
+      :"Kepribadian karakter belum terdeteksi.",
+    personality?"pass":"fail"
+  );
+
+  // 8. Perkembangan menuju dewasa
+  const development=/remaja|beranjak dewasa|menginjak dewasa|beranjak besar|ketika beranjak|saat berusia|ketika berusia/i.test(text);
+
+  add(
+    "Perkembangan karakter",
+    development
+      ?"Ada indikator perkembangan usia atau kehidupan."
+      :"Perkembangan dari masa kecil menuju dewasa belum terlihat jelas.",
+    development?"pass":"fail"
+  );
+
+  // 9. Usia di paragraf terakhir
+  const last=paragraphs[paragraphs.length-1]||"";
+  const agePattern=/(?:usia|umur|berusia|menginjak usia)\s*(?:ke-)?(?:1[89]|[2-9]\d)\b/i;
+  const ageWords=/(?:usia|umur|berusia|menginjak usia)\s*(?:delapan belas|sembilan belas|dua puluh|dua puluh satu)\b/i;
+  const adultAge=agePattern.test(last)||ageWords.test(last);
+
+  add(
+    "Usia pada akhir cerita",
+    adultAge
+      ?"Bagian akhir menyebutkan usia minimal 18 tahun."
+      :"Usia minimal 18 tahun belum terdeteksi pada paragraf terakhir.",
+    adultAge?"pass":"fail"
+  );
+
+  // 10. Aktivitas atau kehidupan dewasa
+  const adultActivity=/bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier/i.test(last);
+
+  add(
+    "Kehidupan dewasa",
+    adultActivity
+      ?"Ada indikator pekerjaan atau kehidupan dewasa."
+      :"Belum ditemukan indikator aktivitas kehidupan dewasa.",
+    adultActivity?"pass":"fail"
+  );
+
+  // 11. Tanda baca
+  const punctuationIssues=[];
+  if(/ [,.!?;:]/.test(raw)) punctuationIssues.push("Ada spasi sebelum tanda baca.");
+  if(/[,.!?;:]{2,}/.test(raw)) punctuationIssues.push("Ada tanda baca berulang.");
+  if(/[^\s.!?…]$/.test(raw.trim())) punctuationIssues.push("Cerita belum diakhiri tanda baca.");
+
+  add(
+    "Tanda baca",
+    punctuationIssues.length
+      ?punctuationIssues.join(" ")
+      :"Tidak ditemukan kesalahan tanda baca dasar.",
+    punctuationIssues.length?"fail":"pass"
+  );
+
+  // 12. Kata informal
+  const informal=[
+    "gak","nggak","enggak","banget","kalo",
+    "kayak","gue","lu","udah","emang",
+    "gimana","karna","ijin","sekedar"
+  ];
+
+  const found=informal.filter(word=>{
+    return new RegExp("\\b"+word+"\\b","i").test(text);
+  });
+
+  add(
+    "Bahasa Indonesia",
+    found.length
+      ?"Indikator kata informal/ejaan yang perlu diperiksa: "+found.join(", ")+"."
+      :"Tidak ditemukan kata informal dari daftar pemeriksaan.",
+    found.length?"fail":"pass"
+  );
+
+  // 13. Panjang cerita (indikator saja)
+  const wordCount=raw.trim().split(/\s+/).filter(Boolean).length;
+
+  add(
+    "Kelengkapan panjang cerita",
+    wordCount>=150
+      ?"Jumlah kata cukup untuk pemeriksaan awal ("+wordCount+" kata)."
+      :"Cerita masih cukup pendek ("+wordCount+" kata). Pertimbangkan menambahkan detail.",
+    wordCount>=150?"pass":"warn"
+  );
+
+  // 14. Alur dan sebab-akibat (indikator saja)
+  const transition=/karena|sehingga|akibatnya|kemudian|setelah itu|oleh sebab itu|akhirnya|namun|meskipun/i.test(text);
+
+  add(
+    "Indikator alur cerita",
+    transition
+      ?"Ditemukan kata penghubung atau penanda perkembangan alur."
+      :"Kata penghubung alur belum banyak terdeteksi. Periksa kesinambungan cerita secara manual.",
+    transition?"pass":"warn"
+  );
+
+  // 15. Indikator cerita realistis
+  const fantasy=/naga|sihir|mantra|kerajaan ajaib|kekuatan super|peri|monster/i.test(text);
+
+  add(
+    "Indikator cerita realistis",
+    fantasy
+      ?"Ditemukan istilah fantasi. Periksa apakah cerita sesuai konsep realistis."
+      :"Tidak ditemukan beberapa istilah fantasi yang diperiksa.",
+    fantasy?"warn":"pass"
+  );
+
+  const passed=failed===0;
+  const resultTitle=document.getElementById("resultTitle");
+  resultTitle.textContent=passed?"ACCEPT":"DENIED";
+  resultTitle.className=passed?"accept":"denied";
+
+  document.getElementById("resultDescription").textContent=
+    passed
+    ?"Pemeriksaan aturan otomatis berhasil. Tetap tinjau isi cerita secara manual."
+    :"Cerita belum memenuhi seluruh pemeriksaan wajib. Perbaiki bagian yang ditandai.";
+
+  const checksBox=document.getElementById("checks");
+  checksBox.innerHTML="";
+
+  checks.forEach(c=>{
+    const div=document.createElement("div");
+    div.className="item "+(c.status==="fail"?"fail":c.status==="warn"?"warn":"");
+
+    const title=document.createElement("b");
+    title.textContent=(c.status==="pass"?"✓ ":c.status==="fail"?"✕ ":"! ")+c.title;
+
+    const detail=document.createElement("small");
+    detail.textContent=c.detail;
+
+    div.appendChild(title);
     div.appendChild(detail);
+    checksBox.appendChild(div);
+  });
 
-    document.getElementById("ruleResults").appendChild(div);
+  document.getElementById("resultPanel").style.display="block";
+
+  lastReport="HASIL CS REVIEWER: "+(passed?"ACCEPT":"DENIED")+"\n\n"+
+    checks.map(c=>(c.status==="pass"?"[LOLOS]":c.status==="fail"?"[GAGAL]":"[PERHATIAN]")+" "+c.title+"\n"+c.detail).join("\n\n");
+
+  document.getElementById("resultPanel").scrollIntoView({behavior:"smooth"});
 }
 
-function checkStory() {
-
-    const story = document.getElementById("story").value;
-    const name = document.getElementById("name").value.trim();
-    const surname = document.getElementById("surname").value.trim();
-    const age = Number(document.getElementById("age").value);
-    const birth = document.getElementById("birth").value;
-
-    if (!story.trim()) {
-        alert("Silakan masukkan Character Story terlebih dahulu.");
-        return;
-    }
-
-    document.getElementById("results").style.display = "block";
-
-    const paragraphs = getParagraphs(story);
-    const words = story.trim().split(/\s+/).filter(Boolean);
-    const sentences = story.match(/[^.!?]+[.!?]+/g) || [];
-
-    document.getElementById("paragraphCount").textContent =
-        paragraphs.length;
-
-    document.getElementById("wordCount").textContent =
-        words.length;
-
-    document.getElementById("sentenceCount").textContent =
-        sentences.length;
-
-    const output = document.getElementById("ruleResults");
-    output.innerHTML = "";
-
-    // 1. Jumlah paragraf
-    addResult(
-        "Jumlah paragraf",
-        paragraphs.length === 5,
-        "Ditemukan " + paragraphs.length +
-        " paragraf. Ketentuan adalah tepat 5 paragraf."
-    );
-
-    // 2. Indentasi lima spasi
-    const indentation = paragraphs.every(p => {
-        const firstLine = p.split("\n")[0];
-        return /^ {5}(?! )/.test(firstLine);
-    });
-
-    addResult(
-        "Indentasi paragraf",
-        indentation,
-        indentation
-        ? "Setiap paragraf menggunakan lima spasi di awal."
-        : "Pastikan setiap paragraf diawali tepat lima spasi."
-    );
-
-    // 3. Umur
-    addResult(
-        "Umur akhir karakter",
-        age >= 18 && age <= 120,
-        age >= 18
-        ? "Umur akhir karakter: " + age + " tahun."
-        : "Umur akhir karakter wajib minimal 18 tahun."
-    );
-
-    // 4. Nama marga
-    const surnameValid = name && surname &&
-        name.toLowerCase().split(/\s+/).includes(surname.toLowerCase());
-
-    addResult(
-        "Kesesuaian nama marga",
-        surnameValid,
-        surnameValid
-        ? "Nama marga ditemukan dalam nama lengkap."
-        : "Periksa kembali nama lengkap dan nama marganya."
-    );
-
-    // 5. Tanggal lahir
-    addResult(
-        "Informasi tanggal lahir",
-        birth !== "",
-        birth
-        ? "Tanggal lahir telah diisi: " + birth
-        : "Tanggal lahir belum diisi."
-    );
-
-    // 6. Tanda baca
-    const punctuationIssues = [];
-
-    if (/\s+[,.!?]/.test(story))
-        punctuationIssues.push("Terdapat spasi sebelum tanda baca.");
-
-    if (/[,.!?]{2,}/.test(story))
-        punctuationIssues.push("Terdapat tanda baca berulang.");
-
-    if (/[a-zA-Z0-9][A-Z][a-z]/.test(story))
-        punctuationIssues.push("Periksa penggunaan huruf kapital.");
-
-    if (!/[.!?]["')\]]?\s*$/.test(story.trim()))
-        punctuationIssues.push("Cerita belum diakhiri tanda baca.");
-
-    addResult(
-        "Penggunaan tanda baca",
-        punctuationIssues.length === 0,
-        punctuationIssues.length
-        ? punctuationIssues.join(" ")
-        : "Tidak ditemukan masalah tanda baca dasar."
-    );
-
-    // 7. Awal cerita
-    const opening = paragraphs[0] || "";
-    const birthWords = /lahir|dilahirkan|kelahiran/i.test(opening);
-
-    addResult(
-        "Awal kelahiran karakter",
-        birthWords,
-        birthWords
-        ? "Paragraf pertama membahas kelahiran karakter."
-        : "Pastikan paragraf pertama menjelaskan kelahiran karakter."
-    );
-
-    // 8. Perjalanan masa kecil hingga dewasa
-    const childhood = /anak-anak|masa kecil|kecil|kanak-kanak/i.test(story);
-    const adulthood = /dewasa|remaja|pekerjaan|bekerja|berusia 18|berusia 19/i.test(story);
-
-    addResult(
-        "Perjalanan kehidupan",
-        childhood && adulthood,
-        childhood && adulthood
-        ? "Ditemukan indikator masa kecil dan kehidupan dewasa."
-        : "Pastikan latar belakang masa kecil dan dewasa dijelaskan."
-    );
-
-    // 9. Alur dan kepribadian
-    const personality = /pendiam|ramah|pemalu|periang|tegas|sabar|emosional|mandiri|tertutup|terbuka|pemarah|baik hati/i.test(story);
-
-    addResult(
-        "Kepribadian karakter",
-        personality,
-        personality
-        ? "Ditemukan deskripsi kepribadian. Konsistensinya tetap perlu diperiksa."
-        : "Belum ditemukan indikator kepribadian karakter."
-    );
-
-    // 10. Pemeriksaan bahasa sederhana
-    const casualWords = /\b(gak|nggak|enggak|banget|kalo|kayak|gue|lu|aja|udah|emang)\b/i.test(story);
-
-    addResult(
-        "Bahasa Indonesia baku",
-        !casualWords,
-        casualWords
-        ? "Ditemukan kata tidak baku. Periksa kembali pilihan kata."
-        : "Tidak ditemukan beberapa kata tidak baku yang umum."
-    );
-
-    // 11. Kalimat terlalu panjang
-    const longSentences = sentences.filter(s =>
-        s.trim().split(/\s+/).length > 35
-    );
-
-    addResult(
-        "Efektivitas kalimat",
-        longSentences.length === 0,
-        longSentences.length
-        ? "Ditemukan " + longSentences.length +
-          " kalimat panjang. Pertimbangkan untuk membaginya."
-        : "Tidak ditemukan kalimat yang terlalu panjang berdasarkan batas sederhana."
-    );
-
-    // AI indicator
-    detectAI(story);
-
-    document.getElementById("results").scrollIntoView({
-        behavior: "smooth"
-    });
+function resetStory(){
+  storyInput.value="";
+  document.getElementById("resultPanel").style.display="none";
+  updateStats();
+  storyInput.focus();
 }
 
-function detectAI(text) {
-
-    const words = text.toLowerCase().match(/\b[\p{L}]+\b/gu) || [];
-
-    let score = 0;
-    let reasons = [];
-
-    if (words.length < 100) {
-        reasons.push("Teks terlalu pendek untuk analisis pola yang lebih bermakna.");
-    }
-
-    // Pengulangan kata
-    const frequencies = {};
-
-    words.forEach(word => {
-        frequencies[word] = (frequencies[word] || 0) + 1;
-    });
-
-    const repeated = Object.values(frequencies)
-        .filter(count => count >= 6).length;
-
-    if (repeated > 3) {
-        score += 20;
-        reasons.push("Terdapat pengulangan beberapa kata yang cukup tinggi.");
-    }
-
-    // Keseragaman kalimat
-    const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
-
-    if (sentences.length >= 5) {
-
-        const lengths = sentences.map(s =>
-            s.trim().split(/\s+/).length
-        );
-
-        const average = lengths.reduce((a,b) => a+b, 0) / lengths.length;
-
-        const variance = lengths.reduce((sum,n) =>
-            sum + Math.pow(n-average,2), 0
-        ) / lengths.length;
-
-        if (variance < 12) {
-            score += 20;
-            reasons.push("Panjang kalimat terlihat cukup seragam.");
-        }
-    }
-
-    // Kata transisi
-    const transitions = [
-        "selain itu",
-        "oleh karena itu",
-        "dengan demikian",
-        "pada akhirnya",
-        "di sisi lain",
-        "seiring berjalannya waktu",
-        "hal tersebut",
-        "tidak hanya itu"
-    ];
-
-    let transitionCount = 0;
-
-    transitions.forEach(word => {
-        const regex = new RegExp(word, "gi");
-        transitionCount += (text.match(regex) || []).length;
-    });
-
-    if (transitionCount >= 5) {
-        score += 20;
-        reasons.push("Penggunaan kata transisi berulang cukup sering.");
-    }
-
-    // Struktur kalimat pembuka yang repetitif
-    const openings = sentences.map(s =>
-        s.trim().toLowerCase().split(/\s+/).slice(0,2).join(" ")
-    );
-
-    if (new Set(openings).size < openings.length * 0.6 &&
-        openings.length >= 5) {
-        score += 20;
-        reasons.push("Pola pembukaan kalimat cenderung berulang.");
-    }
-
-    // Frasa generik
-    const generic = [
-        "sejak kecil",
-        "seiring berjalannya waktu",
-        "pada akhirnya",
-        "merupakan sosok",
-        "memiliki kepribadian",
-        "dalam kehidupan sehari-hari"
-    ];
-
-    let genericCount = 0;
-
-    generic.forEach(phrase => {
-        const regex = new RegExp(phrase, "gi");
-        genericCount += (text.match(regex) || []).length;
-    });
-
-    if (genericCount >= 4) {
-        score += 20;
-        reasons.push("Ditemukan beberapa frasa generik yang sering digunakan.");
-    }
-
-    score = Math.min(score, 100);
-
-    document.getElementById("aiScore").textContent = score + "%";
-
-    document.getElementById("aiProgress").style.width = score + "%";
-
-    let label = "";
-
-    if (words.length < 100) {
-        label = "Data belum cukup";
-    } else if (score < 20) {
-        label = "Indikasi pola AI rendah";
-    } else if (score < 50) {
-        label = "Indikasi pola AI sedang";
-    } else {
-        label = "Indikasi pola AI tinggi";
-    }
-
-    document.getElementById("aiLabel").textContent = label;
-
-    document.getElementById("aiDetails").textContent =
-        reasons.length
-        ? reasons.join(" ")
-        : "Tidak ditemukan indikator pola yang diperiksa.";
-
+function copyReport(){
+  if(!lastReport)return;
+  navigator.clipboard.writeText(lastReport)
+    .then(()=>alert("Hasil pemeriksaan berhasil disalin."))
+    .catch(()=>alert("Browser tidak mengizinkan penyalinan otomatis."));
 }
 
-function clearAll() {
-
-    if (!confirm("Yakin ingin menghapus seluruh data?")) return;
-
-    document.getElementById("name").value = "";
-    document.getElementById("surname").value = "";
-    document.getElementById("age").value = "";
-    document.getElementById("birth").value = "";
-    document.getElementById("story").value = "";
-
-    document.querySelectorAll(".manual").forEach(check => {
-        check.checked = false;
-    });
-
-    document.getElementById("results").style.display = "none";
-}
-
+updateStats();
 </script>
-
 </body>
 </html>
