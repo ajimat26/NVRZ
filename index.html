@@ -1003,10 +1003,8 @@ function isNearQwertyTypo(word, target) {
         i++;
         j++;
       } else if (word.length > target.length) {
-        // Huruf berlebih (misal salah pencet tetangga atau dobel huruf)
         i++;
       } else {
-        // Huruf kurang
         j++;
       }
     }
@@ -1016,7 +1014,7 @@ function isNearQwertyTypo(word, target) {
   return edits === 1;
 }
 
-// Deteksi khusus kata typo murni (bukan slang/singkatan umum)
+// Deteksi khusus typo murni (wkwk, kamq, haio, lago, apawh, bangettt, dll.)
 function detectTypos(raw) {
   const cleaned = normalizeText(raw);
   const tokens = cleaned.match(/[\p{L}\p{N}'-]+/gu) || [];
@@ -1030,7 +1028,10 @@ function detectTypos(raw) {
     "sederhana", "lingkungan", "sekolah", "bermain", "orang", "tua", "ayah",
     "ibu", "kakak", "adik", "saudara", "cerita", "masa", "kecil", "waktu",
     "harapan", "tujuan", "keinginan", "keputusan", "masalah", "tantangan",
-    "perjalanan", "kota", "desa", "jalan", "rumah", "usaha", "mencari", "nafkah"
+    "perjalanan", "kota", "desa", "jalan", "rumah", "usaha", "mencari", "nafkah",
+    "kamu", "saya", "aku", "dia", "mereka", "lagi", "apa", "siapa", "mana",
+    "bisa", "harus", "akan", "sudah", "belum", "tidak", "jangan", "lebih",
+    "sangat", "selalu", "pernah", "sampai", "mulai", "membuat", "melakukan"
   ];
 
   const found = [];
@@ -1043,27 +1044,22 @@ function detectTypos(raw) {
     const lower = cleanWord.toLowerCase();
     let isTypo = false;
 
-    // 1. Pengulangan huruf yang sama >= 3 kali (contoh: bangettt, yaaa, baikk, jaduuu)
+    // 1. Pengulangan huruf yang sama >= 3 kali (contoh: wkwkwk, haiooo, bangettt, yaahhh)
     if (/(.)\1{2,}/iu.test(cleanWord)) {
       isTypo = true;
     }
 
-    // 2. Kata >= 4 huruf tanpa huruf vokal sama sekali (contoh: bngsd, krjkt, xxxxx)
-    if (!isTypo && cleanWord.length >= 4 && !/[aeiouAEIOU]/.test(cleanWord)) {
+    // 2. Kata >= 3 huruf tanpa huruf vokal sama sekali (contoh: wkwk, brb, bngsd, krjkt)
+    if (!isTypo && cleanWord.length >= 3 && !/[aeiouAEIOU]/.test(cleanWord)) {
       isTypo = true;
     }
 
-    // 3. Gugus konsonan tidak lazim >= 4 konsonan berturut-turut (contoh: bstrk, tskrp)
-    if (!isTypo && /[^aeiouAEIOU\d\s'-]{4,}/u.test(cleanWord)) {
-      isTypo = true;
-    }
-
-    // 4. Tanda hubung ganda atau di awal/akhir kata
+    // 3. Tanda hubung ganda atau di awal/akhir kata
     if (!isTypo && (/--/.test(cleanWord) || cleanWord.startsWith("-") || cleanWord.endsWith("-"))) {
       isTypo = true;
     }
 
-    // 5. Salah ketik 1 huruf (adjacent QWERTY / kelewat 1 huruf) pada kata umum Indonesia
+    // 4. Salah ketik 1 huruf (adjacent QWERTY / kelewat 1 huruf) pada kata umum (contoh: kamq, haio, lago, apawh)
     if (!isTypo && /^[a-z]+$/.test(lower) && !commonIndonesianWords.includes(lower)) {
       const matchesCommonTypo = commonIndonesianWords.some(target => isNearQwertyTypo(lower, target));
       if (matchesCommonTypo) {
@@ -1103,7 +1099,6 @@ function jumpToTypoWord(word) {
   const startPos = match.index;
   const endPos = startPos + match[0].length;
 
-  // Hitung perkiraan baris untuk scroll yang presisi di dalam textarea
   const textBefore = value.slice(0, startPos);
   const lineIndex = textBefore.split("\n").length - 1;
   const lineHeight = parseFloat(getComputedStyle(storyInput).lineHeight) || 26;
