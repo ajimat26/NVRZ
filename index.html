@@ -10,19 +10,62 @@
   --bg-start:#5aa9ff;
   --bg-mid:#82a7ff;
   --bg-end:#f4a8d8;
-  --card:#ffffff;
-  --card-soft:#f5f8ff;
-  --card-tint:#eef3ff;
+  --grid-line:rgba(255,255,255,0.14);
+  --orb-1:rgba(56, 189, 248, 0.42);
+  --orb-2:rgba(244, 114, 182, 0.4);
+  --header-bg:rgba(255, 255, 255, 0.88);
+  --header-border:rgba(255, 255, 255, 0.78);
+  --panel:rgba(255, 255, 255, 0.93);
+  --panel-border:rgba(255, 255, 255, 0.86);
+  --soft-box:#f7faff;
+  --soft-border:#d4e0f8;
+  --textarea-bg:#f8faff;
+  --textarea-focus:#ffffff;
+  --textarea-border:#c9d8f8;
   --ink:#1b2540;
+  --heading:#1e3a8a;
   --muted:#5f6f92;
-  --blue-1:#2563eb;
-  --blue-2:#38bdf8;
-  --pink-1:#ec4899;
-  --border:#dce5f7;
+  --switch-bg:#eef3ff;
+  --switch-border:#cbd9f7;
+  --btn-sec-bg:#eef3ff;
+  --btn-sec-ink:#1e3a8a;
+  --btn-sec-border:#c9d8f8;
+  --preview-bg:#ffffff;
+  --preview-ink:#1e293b;
+  --track-bg:#e2ebfc;
   --pass:#12b981;
   --fail:#ef4444;
-  --warn:#f59e0b;
   --shadow:0 18px 42px rgba(30, 58, 138, 0.16);
+}
+
+body.dark{
+  --bg-start:#060c18;
+  --bg-mid:#0c172c;
+  --bg-end:#1a1333;
+  --grid-line:rgba(105, 201, 255, 0.07);
+  --orb-1:rgba(37, 99, 235, 0.28);
+  --orb-2:rgba(219, 39, 119, 0.22);
+  --header-bg:rgba(14, 24, 44, 0.88);
+  --header-border:rgba(105, 201, 255, 0.22);
+  --panel:rgba(15, 26, 48, 0.92);
+  --panel-border:rgba(52, 77, 118, 0.65);
+  --soft-box:#091224;
+  --soft-border:#23385c;
+  --textarea-bg:#070e1c;
+  --textarea-focus:#0b1528;
+  --textarea-border:#2a4169;
+  --ink:#eef4ff;
+  --heading:#7dd3fc;
+  --muted:#96a8c8;
+  --switch-bg:#08101f;
+  --switch-border:#263c61;
+  --btn-sec-bg:#182742;
+  --btn-sec-ink:#e6f0ff;
+  --btn-sec-border:#2d456e;
+  --preview-bg:#060b16;
+  --preview-ink:#dce7fb;
+  --track-bg:#14233d;
+  --shadow:0 18px 42px rgba(0, 0, 0, 0.42);
 }
 
 *{box-sizing:border-box}
@@ -31,14 +74,15 @@ body{
   margin:0;
   padding:28px 18px 50px;
   background:
-    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.45), transparent 36%),
-    radial-gradient(circle at 92% 16%, rgba(244, 114, 182, 0.35), transparent 40%),
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.35), transparent 36%),
+    radial-gradient(circle at 92% 16%, rgba(244, 114, 182, 0.28), transparent 40%),
     linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
   color:var(--ink);
   font-family:'Segoe UI', Arial, sans-serif;
   min-height:100vh;
   position:relative;
   overflow-x:hidden;
+  transition:background 0.25s ease, color 0.25s ease;
 }
 
 body::before{
@@ -46,8 +90,8 @@ body::before{
   position:fixed;
   inset:0;
   background-image:
-    linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size:36px 36px;
   pointer-events:none;
   z-index:0;
@@ -67,7 +111,7 @@ body::before{
   height:240px;
   top:-50px;
   left:-50px;
-  background:rgba(56, 189, 248, 0.42);
+  background:var(--orb-1);
 }
 
 .orb-2{
@@ -75,7 +119,7 @@ body::before{
   height:270px;
   bottom:-70px;
   right:-60px;
-  background:rgba(244, 114, 182, 0.4);
+  background:var(--orb-2);
   animation-delay:1.5s;
 }
 
@@ -96,9 +140,9 @@ header{
   margin:10px 0 24px;
   padding:26px 22px;
   border-radius:22px;
-  background:rgba(255, 255, 255, 0.86);
+  background:var(--header-bg);
   backdrop-filter:blur(14px);
-  border:1px solid rgba(255, 255, 255, 0.75);
+  border:1px solid var(--header-border);
   box-shadow:var(--shadow);
 }
 
@@ -112,9 +156,9 @@ header{
   font-weight:800;
   letter-spacing:1px;
   text-transform:uppercase;
-  color:#1d4ed8;
-  background:linear-gradient(90deg, rgba(56,189,248,0.2), rgba(244,114,182,0.22));
-  border:1px solid rgba(59,130,246,0.28);
+  color:var(--heading);
+  background:rgba(56, 189, 248, 0.16);
+  border:1px solid rgba(59, 130, 246, 0.3);
   margin-bottom:12px;
 }
 
@@ -136,7 +180,7 @@ header h1{
   margin:0 0 8px;
   font-size:33px;
   letter-spacing:2px;
-  background:linear-gradient(90deg, #1d4ed8 0%, #0284c7 48%, #db2777 100%);
+  background:linear-gradient(90deg, #2563eb 0%, #38bdf8 52%, #ec4899 100%);
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
 }
@@ -149,14 +193,14 @@ header p{
 }
 
 .panel{
-  background:rgba(255, 255, 255, 0.92);
+  background:var(--panel);
   backdrop-filter:blur(12px);
-  border:1px solid rgba(255, 255, 255, 0.85);
+  border:1px solid var(--panel-border);
   border-radius:20px;
   padding:22px;
   margin-bottom:18px;
   box-shadow:var(--shadow);
-  transition:transform 0.2s ease, box-shadow 0.2s ease;
+  transition:transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
   animation:fadeUp 0.35s ease;
 }
 
@@ -166,7 +210,7 @@ header p{
 }
 
 .panel:hover{
-  box-shadow:0 22px 48px rgba(29, 78, 216, 0.2);
+  box-shadow:0 22px 48px rgba(29, 78, 216, 0.22);
 }
 
 .editor-head{
@@ -180,22 +224,29 @@ header p{
 
 h2{
   font-size:18px;
-  color:#1e3a8a;
+  color:var(--heading);
   margin:0;
+}
+
+.controls-right{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
 }
 
 .mode-switch{
   display:inline-flex;
   align-items:center;
-  background:#eef3ff;
-  border:1px solid #cbd9f7;
+  background:var(--switch-bg);
+  border:1px solid var(--switch-border);
   border-radius:12px;
   padding:4px;
   gap:4px;
 }
 
 .mode-btn{
-  padding:7px 14px;
+  padding:7px 13px;
   border-radius:9px;
   border:0;
   background:transparent;
@@ -207,7 +258,7 @@ h2{
 }
 
 .mode-btn:hover{
-  color:#1e3a8a;
+  color:var(--heading);
 }
 
 .mode-btn:active{
@@ -232,9 +283,9 @@ textarea{
   resize:vertical;
   padding:16px 18px;
   border-radius:14px;
-  border:1.5px solid #c9d8f8;
-  background:#f8faff;
-  color:#162038;
+  border:1.5px solid var(--textarea-border);
+  background:var(--textarea-bg);
+  color:var(--ink);
   font-family:'Consolas', 'Courier New', monospace;
   font-size:14px;
   line-height:1.85;
@@ -243,8 +294,8 @@ textarea{
 }
 
 textarea:focus{
-  background:#ffffff;
-  border-color:#2563eb;
+  background:var(--textarea-focus);
+  border-color:#38bdf8;
   box-shadow:0 0 0 4px rgba(56, 189, 248, 0.24);
 }
 
@@ -315,12 +366,18 @@ button.action-btn:active, button.sm:active{
 }
 
 .reset,.copy,.history-btn{
-  background:#eef3ff;
-  color:#1e3a8a;
-  border:1px solid #c9d8f8;
+  background:var(--btn-sec-bg);
+  color:var(--btn-sec-ink);
+  border:1px solid var(--btn-sec-border);
 }
 
 .danger{
+  background:rgba(239, 68, 68, 0.14);
+  color:#fb7185;
+  border:1px solid rgba(244, 63, 94, 0.35);
+}
+
+body:not(.dark) .danger{
   background:#ffe9ee;
   color:#be123c;
   border:1px solid #fecdd3;
@@ -328,7 +385,7 @@ button.action-btn:active, button.sm:active{
 
 .feedback{
   font-size:13px;
-  color:#059669;
+  color:#10b981;
   margin-left:4px;
   font-weight:700;
 }
@@ -339,8 +396,8 @@ button.action-btn:active, button.sm:active{
   margin-top:16px;
   padding:16px 18px;
   border-radius:14px;
-  background:linear-gradient(90deg, rgba(56,189,248,0.14), rgba(244,114,182,0.16));
-  border:1px solid rgba(59,130,246,0.26);
+  background:linear-gradient(90deg, rgba(56,189,248,0.16), rgba(244,114,182,0.18));
+  border:1px solid rgba(59,130,246,0.3);
 }
 
 .loading-top{
@@ -354,8 +411,8 @@ button.action-btn:active, button.sm:active{
   width:22px;
   height:22px;
   border-radius:50%;
-  border:3px solid rgba(37, 99, 235, 0.2);
-  border-top-color:#2563eb;
+  border:3px solid rgba(56, 189, 248, 0.25);
+  border-top-color:#38bdf8;
   border-right-color:#ec4899;
   animation:spin 0.75s linear infinite;
   flex-shrink:0;
@@ -368,14 +425,14 @@ button.action-btn:active, button.sm:active{
 .loading-text{
   font-size:13.5px;
   font-weight:700;
-  color:#1e3a8a;
+  color:var(--heading);
 }
 
 .loading-bar-track{
   width:100%;
   height:8px;
   border-radius:999px;
-  background:rgba(255, 255, 255, 0.75);
+  background:var(--track-bg);
   overflow:hidden;
 }
 
@@ -400,8 +457,8 @@ button.action-btn:active, button.sm:active{
 }
 
 .stat{
-  background:linear-gradient(180deg, #f9fbff 0%, #eef4ff 100%);
-  border:1px solid #d4e0f8;
+  background:var(--soft-box);
+  border:1px solid var(--soft-border);
   padding:14px 15px;
   border-radius:14px;
   position:relative;
@@ -426,7 +483,7 @@ button.action-btn:active, button.sm:active{
 
 .stat strong{
   font-size:22px;
-  color:#162242;
+  color:var(--ink);
 }
 
 .result-grid{
@@ -441,8 +498,8 @@ button.action-btn:active, button.sm:active{
 }
 
 .result-box, .rate-box{
-  background:#f7faff;
-  border:1px solid #d4e0f8;
+  background:var(--soft-box);
+  border:1px solid var(--soft-border);
   border-radius:16px;
   padding:20px;
 }
@@ -460,8 +517,8 @@ button.action-btn:active, button.sm:active{
   letter-spacing:1.5px;
 }
 
-.accept{color:#059669}
-.denied{color:#dc2626}
+.accept{color:#10b981}
+.denied{color:#f43f5e}
 
 .error-count{
   font-size:13px;
@@ -489,6 +546,10 @@ button.action-btn:active, button.sm:active{
 .rate-value{
   font-size:30px;
   font-weight:800;
+  color:#38bdf8;
+}
+
+body:not(.dark) .rate-value{
   color:#2563eb;
 }
 
@@ -502,7 +563,7 @@ button.action-btn:active, button.sm:active{
   width:100%;
   height:12px;
   border-radius:999px;
-  background:#e2ebfc;
+  background:var(--track-bg);
   overflow:hidden;
 }
 
@@ -521,36 +582,73 @@ button.action-btn:active, button.sm:active{
   line-height:1.5;
 }
 
-.reasons-box{
+.reasons-box, .typo-box{
   text-align:left;
   margin-bottom:16px;
   padding:15px 18px;
   border-radius:14px;
+  background:rgba(244, 63, 94, 0.12);
+  border:1px solid rgba(244, 63, 94, 0.35);
+}
+
+body:not(.dark) .reasons-box,
+body:not(.dark) .typo-box{
   background:#fff1f2;
   border:1px solid #fecdd3;
 }
 
-.reasons-box b{
+.reasons-box b, .typo-box b{
   display:block;
-  color:#be123c;
+  color:#fb7185;
   margin-bottom:8px;
   font-size:14px;
+}
+
+body:not(.dark) .reasons-box b,
+body:not(.dark) .typo-box b{
+  color:#be123c;
 }
 
 .reasons-box ul{
   margin:0;
   padding-left:18px;
-  color:#881337;
+  color:var(--ink);
   font-size:13px;
   line-height:1.65;
+}
+
+.typo-words{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:6px;
+}
+
+.typo-chip{
+  display:inline-flex;
+  align-items:center;
+  padding:5px 11px;
+  border-radius:8px;
+  font-family:'Consolas', 'Courier New', monospace;
+  font-size:12.5px;
+  font-weight:700;
+  background:rgba(244, 63, 94, 0.18);
+  color:#fda4af;
+  border:1px solid rgba(244, 63, 94, 0.42);
+}
+
+body:not(.dark) .typo-chip{
+  background:#ffe4e6;
+  color:#9f1239;
+  border:1px solid #fda4af;
 }
 
 .item{
   padding:13px 15px;
   margin:10px 0;
   border-radius:12px;
-  background:#f8faff;
-  border:1px solid #dce6fa;
+  background:var(--soft-box);
+  border:1px solid var(--soft-border);
   border-left:4px solid var(--pass);
   transition:transform 0.15s ease;
 }
@@ -560,8 +658,13 @@ button.action-btn:active, button.sm:active{
 }
 
 .item.fail{
-  border-color:#fecdd3;
+  border-color:rgba(244, 63, 94, 0.35);
   border-left:4px solid var(--fail);
+  background:rgba(244, 63, 94, 0.08);
+}
+
+body:not(.dark) .item.fail{
+  border-color:#fecdd3;
   background:#fff5f6;
 }
 
@@ -572,14 +675,14 @@ button.action-btn:active, button.sm:active{
 }
 
 .item small{
-  color:#4c5d7e;
+  color:var(--muted);
   line-height:1.6;
   display:block;
 }
 
 .history-card{
-  background:#f8faff;
-  border:1px solid #d4e0f8;
+  background:var(--soft-box);
+  border:1px solid var(--soft-border);
   border-radius:14px;
   padding:15px;
   margin-bottom:12px;
@@ -603,12 +706,18 @@ button.action-btn:active, button.sm:active{
 }
 
 .badge.accept{
-  background:#d1fae5;
-  color:#047857;
-  border:1px solid #6ee7b7;
+  background:rgba(16, 185, 129, 0.16);
+  color:#10b981;
+  border:1px solid rgba(16, 185, 129, 0.4);
 }
 
 .badge.denied{
+  background:rgba(244, 63, 94, 0.16);
+  color:#fb7185;
+  border:1px solid rgba(244, 63, 94, 0.4);
+}
+
+body:not(.dark) .badge.denied{
   background:#ffe4e6;
   color:#be123c;
   border:1px solid #fda4af;
@@ -621,9 +730,9 @@ button.action-btn:active, button.sm:active{
 
 .history-preview{
   font-size:13px;
-  color:#1e293b;
-  background:#ffffff;
-  border:1px solid #dce6fa;
+  color:var(--preview-ink);
+  background:var(--preview-bg);
+  border:1px solid var(--soft-border);
   border-radius:10px;
   padding:11px 13px;
   white-space:pre-wrap;
@@ -665,20 +774,29 @@ footer{
 <div class="container">
 
 <header>
-  <div class="pill"><span class="dot"></span>ONLINE • Auto-Save Refresh & Strict/Normal Mode</div>
+  <div class="pill"><span class="dot"></span>ONLINE • Dark/Light UI • Strict/Normal Mode</div>
   <h1>CS REVIEWER</h1>
-  <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • LocalStorage History & Plagiarism Check</p>
+  <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • Typo & Copy-Paste Detector</p>
 </header>
 
 <div class="panel">
   <div class="editor-head">
     <h2>Masukkan Character Story</h2>
-    <div class="mode-switch" role="group" aria-label="Pilih mode pemeriksaan">
-      <button type="button" class="mode-btn active" id="modeStrictBtn" onclick="setMode('strict')">MODE KETAT</button>
-      <button type="button" class="mode-btn" id="modeNormalBtn" onclick="setMode('normal')">MODE NORMAL</button>
+
+    <div class="controls-right">
+      <div class="mode-switch" role="group" aria-label="Pilih mode pemeriksaan">
+        <button type="button" class="mode-btn active" id="modeStrictBtn" onclick="setMode('strict')">MODE KETAT</button>
+        <button type="button" class="mode-btn" id="modeNormalBtn" onclick="setMode('normal')">MODE NORMAL</button>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Pilih tema tampilan">
+        <button type="button" class="mode-btn" id="themeLightBtn" onclick="setTheme('light')">MODE TERANG</button>
+        <button type="button" class="mode-btn" id="themeDarkBtn" onclick="setTheme('dark')">MODE GELAP</button>
+      </div>
     </div>
   </div>
-  <div class="mode-hint" id="modeHint">Mode Ketat: Wajib 0 kesalahan (FAILED = 0) & minimal 150 kata untuk ACCEPT.</div>
+
+  <div class="mode-hint" id="modeHint">Mode Ketat: Wajib 0 kesalahan (FAILED = 0), tanpa typo (0 typo), & minimal 150 kata untuk ACCEPT.</div>
 
   <textarea id="story"
   placeholder="     Pada suatu hari, tepatnya pada tanggal ..."></textarea>
@@ -686,7 +804,7 @@ footer{
   <div class="loading-card" id="loadingCard">
     <div class="loading-top">
       <div class="spinner"></div>
-      <div class="loading-text" id="loadingText">Memeriksa struktur paragraf dan aturan Character Story...</div>
+      <div class="loading-text" id="loadingText">Memeriksa struktur paragraf, typo, dan riwayat copy-paste...</div>
     </div>
     <div class="loading-bar-track">
       <div class="loading-bar-fill"></div>
@@ -731,14 +849,14 @@ footer{
   <div class="result-grid">
     <div class="result-box">
       <h1 id="resultTitle">DENIED</h1>
-      <p id="resultDescription" style="margin:0;color:#475569;font-size:13.5px;line-height:1.5"></p>
+      <p id="resultDescription" style="margin:0;color:var(--muted);font-size:13.5px;line-height:1.5"></p>
       <p class="error-count" id="errorCount"></p>
     </div>
 
     <div class="rate-box">
       <div class="rate-header">
         <span>Rate Kebagusan CS</span>
-        <span id="ratePoints">0/15 Aturan Lolos</span>
+        <span id="ratePoints">0/16 Aturan Lolos</span>
       </div>
       <div class="rate-value" id="ratePercent">0%</div>
       <div class="rate-label" id="rateLabel">-</div>
@@ -747,6 +865,11 @@ footer{
       </div>
       <div class="rate-sub" id="rateSub">Dihitung dari persentase kriteria yang lolos.</div>
     </div>
+  </div>
+
+  <div class="typo-box" id="typoBox" style="display:none">
+    <b>Kata Terindikasi Typo / Salah Penulisan:</b>
+    <div class="typo-words" id="typoWords"></div>
   </div>
 
   <div class="reasons-box" id="reasonsBox" style="display:none">
@@ -764,7 +887,7 @@ footer{
 
   <p class="note">
     PASS = pemeriksaan lolos. FAILED = pelanggaran aturan.
-    Indentasi 5 spasi hanya diwajibkan pada awal paragraf ke-1. Semua data tersimpan otomatis di browser saat di-refresh.
+    1 kata typo/salah penulisan saja sudah membuat aturan penulisan gagal di Mode Normal maupun Mode Ketat.
   </p>
 </div>
 
@@ -777,6 +900,7 @@ const HISTORY_KEY = "cs_reviewer_history_v1";
 const SESSION_KEY = "cs_reviewer_session_v1";
 
 let currentMode = "strict";
+let currentTheme = "light";
 let lastReport = "";
 let isChecking = false;
 
@@ -816,6 +940,113 @@ function getParagraphs(raw) {
 function getWords(raw) {
   const cleaned = normalizeText(raw).trim();
   return cleaned.match(/\S+/g) || [];
+}
+
+// Deteksi kata typo / salah penulisan (mengembalikan array kata unik yang terdeteksi)
+function detectTypos(raw) {
+  const cleaned = normalizeText(raw);
+  const tokens = cleaned.match(/[\p{L}\p{N}'-]+/gu) || [];
+
+  const knownTyposMap = {
+    "karna": "karena",
+    "krn": "karena",
+    "yg": "yang",
+    "dgn": "dengan",
+    "tdk": "tidak",
+    "tdkk": "tidak",
+    "gak": "tidak",
+    "nggak": "tidak",
+    "enggak": "tidak",
+    "kalo": "kalau",
+    "klw": "kalau",
+    "dr": "dari",
+    "pd": "pada",
+    "utk": "untuk",
+    "bgt": "banget",
+    "bngt": "banget",
+    "sy": "saya",
+    "gw": "aku/saya",
+    "gue": "aku/saya",
+    "lu": "kamu",
+    "lo": "kamu",
+    "udah": "sudah",
+    "udh": "sudah",
+    "blm": "belum",
+    "bkn": "bukan",
+    "org": "orang",
+    "sbg": "sebagai",
+    "sbgai": "sebagai",
+    "menjadii": "menjadi",
+    "pekerjaann": "pekerjaan",
+    "kehidupann": "kehidupan",
+    "keluargaa": "keluarga",
+    "bernamaa": "bernama",
+    "lahirrr": "lahir",
+    "masi": "masih",
+    "msih": "masih",
+    "sangattt": "sangat",
+    "sekali": "sekali",
+    "ijazahh": "ijazah",
+    "ijin": "izin",
+    "sekedar": "sekadar",
+    "praktek": "praktik",
+    "apotik": "apotek",
+    "nasehat": "nasihat",
+    "resiko": "risiko",
+    "merubah": "mengubah",
+    "merubahnya": "mengubahnya",
+    "merubahhh": "mengubah",
+    "merubahh": "mengubah",
+    "meneruskan": "meneruskan",
+    "terimakasih": "terima kasih",
+    "dimana": "di mana",
+    "kemana": "ke mana",
+    "keluar": "keluar",
+    "bertanggungjawab": "bertanggung jawab"
+  };
+
+  const found = [];
+  const seen = new Set();
+
+  tokens.forEach(token => {
+    const cleanWord = token.replace(/^['-]+|['-]+$/g, "");
+    if (!cleanWord || /^\d+$/.test(cleanWord)) return;
+
+    const lower = cleanWord.toLowerCase();
+    let isTypo = false;
+
+    // 1. Cek kamus salah penulisan / typo umum
+    if (Object.prototype.hasOwnProperty.call(knownTyposMap, lower)) {
+      isTypo = true;
+    }
+
+    // 2. Pengulangan huruf yang sama >= 3 kali (contoh: bangettt, yaaa, baikk)
+    if (!isTypo && /(.)\1{2,}/iu.test(cleanWord)) {
+      isTypo = true;
+    }
+
+    // 3. Kata >= 4 huruf tanpa huruf vokal sama sekali (contoh: bngsd, krjkt, xxxxx)
+    if (!isTypo && cleanWord.length >= 4 && !/[aeiouAEIOU]/.test(cleanWord)) {
+      isTypo = true;
+    }
+
+    // 4. Gugus konsonan tidak lazim >= 4 konsonan berturut-turut (contoh: bstrk, tskrp)
+    if (!isTypo && /[^aeiouAEIOU\d\s'-]{4,}/u.test(cleanWord)) {
+      isTypo = true;
+    }
+
+    // 5. Tanda hubung ganda atau di awal/akhir kata
+    if (!isTypo && (/--/.test(cleanWord) || cleanWord.startsWith("-") || cleanWord.endsWith("-"))) {
+      isTypo = true;
+    }
+
+    if (isTypo && !seen.has(lower)) {
+      seen.add(lower);
+      found.push(cleanWord);
+    }
+  });
+
+  return found;
 }
 
 function extractCharacterName(raw) {
@@ -869,6 +1100,7 @@ function saveSessionState(extra = {}) {
     const nextState = {
       story: storyInput.value,
       mode: currentMode,
+      theme: currentTheme,
       lastReport: extra.lastReport !== undefined ? extra.lastReport : (prev.lastReport || ""),
       resultData: extra.resultData !== undefined ? extra.resultData : (prev.resultData || null)
     };
@@ -1013,7 +1245,7 @@ function loadStoryFromHistory(index) {
   storyInput.focus();
 
   const statusEl = document.getElementById("inputStatus");
-  statusEl.style.color = "#059669";
+  statusEl.style.color = "#10b981";
   statusEl.textContent = `CS "${entry.name || "Tanpa Nama"}" dimuat ke editor.`;
 }
 
@@ -1029,8 +1261,26 @@ function clearHistory() {
   localStorage.removeItem(HISTORY_KEY);
   renderHistoryList();
   const statusEl = document.getElementById("inputStatus");
-  statusEl.style.color = "#059669";
+  statusEl.style.color = "#10b981";
   statusEl.textContent = "Riwayat CS di localStorage telah dihapus.";
+}
+
+function setTheme(theme) {
+  currentTheme = theme === "dark" ? "dark" : "light";
+  const lightBtn = document.getElementById("themeLightBtn");
+  const darkBtn = document.getElementById("themeDarkBtn");
+
+  if (currentTheme === "dark") {
+    document.body.classList.add("dark");
+    darkBtn.classList.add("active");
+    lightBtn.classList.remove("active");
+  } else {
+    document.body.classList.remove("dark");
+    lightBtn.classList.add("active");
+    darkBtn.classList.remove("active");
+  }
+
+  saveSessionState();
 }
 
 function setMode(mode) {
@@ -1042,21 +1292,21 @@ function setMode(mode) {
   if (currentMode === "strict") {
     strictBtn.classList.add("active");
     normalBtn.classList.remove("active");
-    hint.textContent = "Mode Ketat: Wajib 0 kesalahan (FAILED = 0) & minimal 150 kata untuk ACCEPT.";
+    hint.textContent = "Mode Ketat: Wajib 0 kesalahan (FAILED = 0), tanpa typo (0 typo), & minimal 150 kata untuk ACCEPT.";
   } else {
     normalBtn.classList.add("active");
     strictBtn.classList.remove("active");
-    hint.textContent = "Mode Normal: Toleransi maksimal 1 kesalahan (FAILED <= 1) & minimal 100 kata untuk ACCEPT.";
+    hint.textContent = "Mode Normal: Toleransi maks. 1 kesalahan (FAILED <= 1), tetapi 1 kata typo saja langsung gagal & minimal 100 kata.";
   }
 
   saveSessionState();
 }
 
 function getQualityRating(rate) {
-  if (rate === 100) return { label: "Sempurna (100% Lolos Aturan)", color: "#059669" };
-  if (rate >= 80) return { label: "Bagus, Tinggal Sedikit Perbaikan", color: "#2563eb" };
-  if (rate >= 50) return { label: "Cukup, Masih Ada Beberapa Pelanggaran", color: "#d97706" };
-  return { label: "Kurang, Banyak Aturan Belum Terpenuhi", color: "#dc2626" };
+  if (rate === 100) return { label: "Sempurna (100% Lolos Aturan)", color: "#10b981" };
+  if (rate >= 80) return { label: "Bagus, Tinggal Sedikit Perbaikan", color: "#38bdf8" };
+  if (rate >= 50) return { label: "Cukup, Masih Ada Beberapa Pelanggaran", color: "#f59e0b" };
+  return { label: "Kurang, Banyak Aturan Belum Terpenuhi", color: "#f43f5e" };
 }
 
 function updateStats() {
@@ -1087,6 +1337,7 @@ function renderResultUI(data, animateBar = true) {
     passedChecks,
     totalChecks,
     ratingInfo,
+    typoWords,
     shortReasons,
     checks
   } = data;
@@ -1097,10 +1348,10 @@ function renderResultUI(data, animateBar = true) {
 
   document.getElementById("resultDescription").textContent = passed
     ? `Memenuhi syarat kelulusan pada ${modeLabel}.`
-    : `Character Story ditolak pada ${modeLabel} karena melebihi batas pelanggaran.`;
+    : `Character Story ditolak pada ${modeLabel} karena ada pelanggaran aturan atau typo.`;
 
   document.getElementById("errorCount").textContent =
-    `Total Kesalahan (FAILED): ${failed} | Batas ACCEPT: maks. ${maxAllowedFailed}`;
+    `Total Kesalahan (FAILED): ${failed} | Batas ACCEPT: maks. ${maxAllowedFailed} (Typo wajib 0)`;
 
   document.getElementById("ratePercent").textContent = `${rate}%`;
   document.getElementById("ratePercent").style.color = ratingInfo.color;
@@ -1109,8 +1360,8 @@ function renderResultUI(data, animateBar = true) {
   document.getElementById("rateLabel").style.color = ratingInfo.color;
   document.getElementById("rateSub").textContent =
     currentMode === "strict"
-      ? "Mode Ketat: ACCEPT mewajibkan 100% (0 FAILED)."
-      : "Mode Normal: ACCEPT mengizinkan maksimal 1 FAILED.";
+      ? "Mode Ketat: ACCEPT mewajibkan 100% (0 FAILED) & 0 typo."
+      : "Mode Normal: ACCEPT mengizinkan maks. 1 FAILED, tetapi 1 typo saja langsung gagal.";
 
   const progressFill = document.getElementById("progressFill");
   if (animateBar) {
@@ -1122,6 +1373,22 @@ function renderResultUI(data, animateBar = true) {
     });
   } else {
     progressFill.style.width = `${rate}%`;
+  }
+
+  const typoBox = document.getElementById("typoBox");
+  const typoWordsEl = document.getElementById("typoWords");
+  typoWordsEl.innerHTML = "";
+
+  if (Array.isArray(typoWords) && typoWords.length > 0) {
+    typoWords.forEach(word => {
+      const chip = document.createElement("span");
+      chip.className = "typo-chip";
+      chip.textContent = word;
+      typoWordsEl.appendChild(chip);
+    });
+    typoBox.style.display = "block";
+  } else {
+    typoBox.style.display = "none";
   }
 
   const reasonsBox = document.getElementById("reasonsBox");
@@ -1165,7 +1432,7 @@ function startCheckStory() {
 
   const statusEl = document.getElementById("inputStatus");
   if (!storyInput.value.trim()) {
-    statusEl.style.color = "#dc2626";
+    statusEl.style.color = "#f43f5e";
     statusEl.textContent = "Masukkan Character Story terlebih dahulu.";
     storyInput.focus();
     return;
@@ -1179,10 +1446,10 @@ function startCheckStory() {
   checkBtn.disabled = true;
   checkBtn.textContent = "MEMERIKSA...";
   loadingCard.style.display = "block";
-  loadingText.textContent = "Mengecek paragraf, spasi awal, dan riwayat copy-paste...";
+  loadingText.textContent = "Mengecek paragraf, spasi awal, dan kata typo...";
 
   setTimeout(() => {
-    loadingText.textContent = "Menghitung rate kebagusan dan kelayakan CS...";
+    loadingText.textContent = "Mengecek riwayat copy-paste dan menghitung rate CS...";
   }, 260);
 
   setTimeout(() => {
@@ -1201,13 +1468,13 @@ function executeCheckStory() {
   const statusEl = document.getElementById("inputStatus");
 
   if (!raw.trim()) {
-    statusEl.style.color = "#dc2626";
+    statusEl.style.color = "#f43f5e";
     statusEl.textContent = "Masukkan Character Story terlebih dahulu.";
     storyInput.focus();
     return;
   }
 
-  statusEl.style.color = "#059669";
+  statusEl.style.color = "#10b981";
   statusEl.textContent = "";
   document.getElementById("copyStatus").textContent = "";
 
@@ -1244,7 +1511,20 @@ function executeCheckStory() {
     "Hasil copy-paste (isi 100% sama, hanya beda nama)."
   );
 
-  // 1. JUMLAH PARAGRAF
+  // 1. CEK TYPO / SALAH PENULISAN (1 KATA TYPO SAJA = FAILED DI NORMAL & KETAT)
+  const typoWords = detectTypos(raw);
+  const hasTypo = typoWords.length > 0;
+
+  add(
+    "Salah penulisan / typo",
+    hasTypo
+      ? `Ditemukan ${typoWords.length} kata terindikasi salah penulisan/typo: ${typoWords.join(", ")}.`
+      : "Tidak ditemukan kata typo atau salah penulisan.",
+    !hasTypo,
+    `Ada salah penulisan/typo pada kata: ${typoWords.join(", ")}.`
+  );
+
+  // 2. JUMLAH PARAGRAF
   add(
     "Jumlah paragraf",
     paragraphs.length === 5
@@ -1254,7 +1534,7 @@ function executeCheckStory() {
     `Jumlah paragraf ${paragraphs.length} (wajib 5).`
   );
 
-  // 2. 5 SPASI HANYA DI AWAL PARAGRAF KE-1 SAJA
+  // 3. 5 SPASI HANYA DI AWAL PARAGRAF KE-1 SAJA
   const firstParagraphOpeningLine = (paragraphs[0] || "").split("\n")[0] || "";
   const indentOK = paragraphs.length >= 1 &&
     /^ {5}\S/.test(firstParagraphOpeningLine) &&
@@ -1269,7 +1549,7 @@ function executeCheckStory() {
     "Awal paragraf ke-1 tidak tepat 5 spasi."
   );
 
-  // 3. INFORMASI KELAHIRAN
+  // 4. INFORMASI KELAHIRAN
   const first = paragraphs[0] || "";
   const hasBirth = /\b(lahir|dilahirkan|tepatnya pada tanggal|pada tanggal)\b/i.test(first);
 
@@ -1282,7 +1562,7 @@ function executeCheckStory() {
     "Informasi kelahiran kurang jelas di paragraf 1."
   );
 
-  // 4. NAMA KARAKTER
+  // 5. NAMA KARAKTER
   const namePattern = /\bbernama\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+){1,3}/u;
   const hasName = namePattern.test(first);
 
@@ -1295,7 +1575,7 @@ function executeCheckStory() {
     "Nama karakter setelah 'bernama' belum sesuai."
   );
 
-  // 5. LATAR BELAKANG MASA KECIL
+  // 6. LATAR BELAKANG MASA KECIL
   const childhoodKeywords = text.match(/\b(masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak)\b/gi) || [];
   const childhoodContext = /\b(lingkungan|jalan|kampung|desa|kota|sekolah|bermain|keluarga|orang tua|ayah|ibu|kakak|adik|sakit|kekurangan|miskin|sederhana)\b/i.test(text);
   const childhoodDetailOK = isStrict
@@ -1311,7 +1591,7 @@ function executeCheckStory() {
     "Latar belakang masa kecil kurang detail."
   );
 
-  // 6. KELUARGA
+  // 7. KELUARGA
   const family = /\b(ayah|bapak|ibu|orang tua|keluarga|saudara|kakak|adik)\b/i.test(text);
 
   add(
@@ -1323,7 +1603,7 @@ function executeCheckStory() {
     "Belum ada informasi keluarga."
   );
 
-  // 7. KEPRIBADIAN
+  // 8. KEPRIBADIAN
   const personality = /\b(pendiam|ramah|pemalu|ceria|disiplin|mandiri|jujur|sabar|pemarah|sopan|bertanggung jawab|mudah bergaul|tertutup|periang|penyabar|tegas|percaya diri)\b/i.test(text);
 
   add(
@@ -1335,7 +1615,7 @@ function executeCheckStory() {
     "Kepribadian karakter belum terdeteksi."
   );
 
-  // 8. PERKEMBANGAN KARAKTER
+  // 9. PERKEMBANGAN KARAKTER
   const development = /\b(remaja|beranjak dewasa|menginjak dewasa|beranjak besar|ketika beranjak|saat berusia|ketika berusia|seiring waktu|bertambah usia)\b/i.test(text);
 
   add(
@@ -1347,7 +1627,7 @@ function executeCheckStory() {
     "Perkembangan fase hidup belum terdeteksi."
   );
 
-  // 9. HUBUNGAN SEBAB AKIBAT
+  // 10. HUBUNGAN SEBAB AKIBAT
   const causeEffect = /\b(karena|sehingga|akibatnya|oleh sebab itu|disebabkan|membuatnya|hal tersebut|sebagai akibat|lantaran|maka dari itu)\b/i.test(text);
 
   add(
@@ -1359,7 +1639,7 @@ function executeCheckStory() {
     "Hubungan sebab-akibat belum terlihat jelas."
   );
 
-  // 10. KEHIDUPAN DEWASA
+  // 11. KEHIDUPAN DEWASA
   const last = paragraphs[paragraphs.length - 1] || "";
   const adultActivity = /\b(bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier|menjalankan usaha|mencari nafkah|mengelola usaha|membuka usaha|menjalani profesi)\b/i.test(last);
 
@@ -1372,7 +1652,7 @@ function executeCheckStory() {
     "Kehidupan/aktivitas dewasa di akhir cerita belum jelas."
   );
 
-  // 11. TANDA BACA
+  // 12. TANDA BACA
   const punctuationIssues = [];
   const withoutEllipsis = raw.replace(/\.{3}|…/g, "");
 
@@ -1395,7 +1675,7 @@ function executeCheckStory() {
     "Ada kesalahan tanda baca."
   );
 
-  // 12. KATA INFORMAL
+  // 13. KATA INFORMAL
   const informal = [
     "gak", "nggak", "enggak", "banget", "kalo",
     "kayak", "gue", "lu", "udah", "emang",
@@ -1414,7 +1694,7 @@ function executeCheckStory() {
     `Kata tidak baku/informal: ${foundInformal.join(", ")}.`
   );
 
-  // 13. PANJANG CERITA
+  // 14. PANJANG CERITA
   const wordCount = getWords(raw).length;
 
   add(
@@ -1426,7 +1706,7 @@ function executeCheckStory() {
     `Jumlah kata kurang dari ${minWords} (${wordCount} kata).`
   );
 
-  // 14. KESINAMBUNGAN ALUR
+  // 15. KESINAMBUNGAN ALUR
   const transition = /\b(kemudian|setelah itu|akhirnya|namun|meskipun|sementara itu|seiring waktu|pada akhirnya|sejak saat itu)\b/i.test(text);
 
   add(
@@ -1438,7 +1718,7 @@ function executeCheckStory() {
     "Penanda transisi/kesinambungan alur belum ditemukan."
   );
 
-  // 15. CERITA REALISTIS
+  // 16. CERITA REALISTIS
   const fantasy = /\b(naga|sihir|mantra|kerajaan ajaib|kekuatan super|peri|monster)\b/i.test(text);
 
   add(
@@ -1450,11 +1730,11 @@ function executeCheckStory() {
     "Mengandung unsur fantasi."
   );
 
-  // HITUNG RATE 0% - 100% & STATUS BERDASARKAN MODE
+  // HITUNG RATE 0% - 100% & STATUS (1 TYPO SAJA = GAGAL DI NORMAL & KETAT)
   const totalChecks = checks.length;
   const passedChecks = totalChecks - failed;
   const rate = Math.max(0, Math.min(100, Math.round((passedChecks / totalChecks) * 100)));
-  const passed = failed <= maxAllowedFailed;
+  const passed = !hasTypo && failed <= maxAllowedFailed;
   const finalStatus = passed ? "ACCEPT" : "DENIED";
   const ratingInfo = getQualityRating(rate);
 
@@ -1483,6 +1763,7 @@ function executeCheckStory() {
     passedChecks,
     totalChecks,
     ratingInfo,
+    typoWords,
     shortReasons,
     checks
   };
@@ -1492,7 +1773,8 @@ function executeCheckStory() {
   lastReport =
     `HASIL CS REVIEWER (${modeLabel.toUpperCase()}): ${finalStatus}\n` +
     `Rate Kebagusan CS: ${rate}% (${passedChecks}/${totalChecks} aturan lolos)\n` +
-    `Total Kesalahan: ${failed} (Batas ACCEPT: maks. ${maxAllowedFailed})\n` +
+    `Total Kesalahan: ${failed} (Batas ACCEPT: maks. ${maxAllowedFailed}, Typo wajib 0)\n` +
+    (typoWords.length > 0 ? `Kata Typo: ${typoWords.join(", ")}\n` : "") +
     (!passed && shortReasons.length
       ? `Alasan Singkat:\n${shortReasons.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\n`
       : "\n") +
@@ -1521,11 +1803,11 @@ function copyReport() {
 
   navigator.clipboard.writeText(lastReport)
     .then(() => {
-      copyStatus.style.color = "#059669";
+      copyStatus.style.color = "#10b981";
       copyStatus.textContent = "Hasil pemeriksaan berhasil disalin.";
     })
     .catch(() => {
-      copyStatus.style.color = "#dc2626";
+      copyStatus.style.color = "#f43f5e";
       copyStatus.textContent = "Browser tidak mengizinkan penyalinan otomatis.";
     });
 }
@@ -1533,11 +1815,9 @@ function copyReport() {
 function restoreSession() {
   try {
     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}");
-    if (saved.mode === "normal" || saved.mode === "strict") {
-      setMode(saved.mode);
-    } else {
-      setMode("strict");
-    }
+    setTheme(saved.theme === "dark" ? "dark" : "light");
+    setMode(saved.mode === "normal" ? "normal" : "strict");
+
     if (typeof saved.story === "string") {
       storyInput.value = saved.story;
     }
@@ -1549,6 +1829,7 @@ function restoreSession() {
       renderResultUI(saved.resultData, false);
     }
   } catch {
+    setTheme("light");
     setMode("strict");
     updateStats();
   }
