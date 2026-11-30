@@ -111,14 +111,53 @@ header p{
   border-color:rgba(105, 201, 255, 0.38);
 }
 
-h2{
-  font-size:18px;
-  color:var(--accent);
-  margin:0 0 14px;
+.editor-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:14px;
+}
+
+h2{
+  font-size:18px;
+  color:var(--accent);
+  margin:0;
+}
+
+.mode-switch{
+  display:inline-flex;
+  align-items:center;
+  background:#08101f;
+  border:1px solid #2b4269;
+  border-radius:11px;
+  padding:4px;
+  gap:4px;
+}
+
+.mode-btn{
+  padding:7px 14px;
+  border-radius:8px;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all 0.18s ease;
+}
+
+.mode-btn.active{
+  background:linear-gradient(135deg, #7ed3ff, #38bdf8);
+  color:#05101b;
+  box-shadow:0 4px 14px rgba(56, 189, 248, 0.25);
+}
+
+.mode-hint{
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:12px;
 }
 
 textarea{
@@ -150,7 +189,7 @@ textarea:focus{
   margin-top:14px;
 }
 
-button{
+button.action-btn{
   padding:11px 18px;
   border:0;
   border-radius:10px;
@@ -161,12 +200,12 @@ button{
   transition:transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
 
-button:hover{
+button.action-btn:hover{
   transform:translateY(-1px);
   filter:brightness(1.07);
 }
 
-button:active{
+button.action-btn:active{
   transform:translateY(0);
 }
 
@@ -174,6 +213,9 @@ button.sm{
   padding:7px 12px;
   font-size:11.5px;
   border-radius:8px;
+  border:0;
+  cursor:pointer;
+  font-weight:700;
 }
 
 .check{
@@ -467,13 +509,20 @@ footer{
 <div class="container">
 
 <header>
-  <div class="pill"><span class="dot"></span>Strict Rule Engine • Offline</div>
+  <div class="pill"><span class="dot"></span>Auto-Save Refresh • Strict & Normal Mode</div>
   <h1>CS REVIEWER</h1>
   <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • LocalStorage History & Plagiarism Check</p>
 </header>
 
 <div class="panel">
-  <h2>Masukkan Character Story</h2>
+  <div class="editor-head">
+    <h2>Masukkan Character Story</h2>
+    <div class="mode-switch" role="group" aria-label="Pilih mode pemeriksaan">
+      <button type="button" class="mode-btn active" id="modeStrictBtn" onclick="setMode('strict')">MODE KETAT</button>
+      <button type="button" class="mode-btn" id="modeNormalBtn" onclick="setMode('normal')">MODE NORMAL</button>
+    </div>
+  </div>
+  <div class="mode-hint" id="modeHint">Mode Ketat: Wajib 0 kesalahan (FAILED = 0) & minimal 150 kata untuk ACCEPT.</div>
 
   <textarea id="story"
   placeholder="     Pada suatu hari, tepatnya pada tanggal ..."></textarea>
@@ -498,10 +547,10 @@ footer{
   </div>
 
   <div class="actions">
-    <button class="check" type="button" onclick="checkStory()">PERIKSA CERITA</button>
-    <button class="reset" type="button" onclick="resetStory()">RESET</button>
-    <button class="history-btn" type="button" onclick="toggleHistory()">LIHAT RIWAYAT</button>
-    <button class="danger" type="button" onclick="clearHistory()">HAPUS RIWAYAT</button>
+    <button class="action-btn check" type="button" onclick="checkStory()">PERIKSA CERITA</button>
+    <button class="action-btn reset" type="button" onclick="resetStory()">RESET</button>
+    <button class="action-btn history-btn" type="button" onclick="toggleHistory()">LIHAT RIWAYAT</button>
+    <button class="action-btn danger" type="button" onclick="clearHistory()">HAPUS RIWAYAT</button>
     <span class="feedback" id="inputStatus"></span>
   </div>
 </div>
@@ -530,7 +579,7 @@ footer{
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <div class="rate-sub">Dihitung dari persentase kriteria yang lolos (ACCEPT tetap mewajibkan 100% / 0 FAILED).</div>
+      <div class="rate-sub" id="rateSub">Dihitung dari persentase kriteria yang lolos.</div>
     </div>
   </div>
 
@@ -543,22 +592,25 @@ footer{
   <div id="checks"></div>
 
   <div class="actions">
-    <button class="copy" type="button" onclick="copyReport()">SALIN HASIL</button>
+    <button class="action-btn copy" type="button" onclick="copyReport()">SALIN HASIL</button>
     <span class="feedback" id="copyStatus"></span>
   </div>
 
   <p class="note">
-    PASS = pemeriksaan lolos. FAILED = pelanggaran aturan (langsung DENIED, tanpa toleransi).
-    Indentasi 5 spasi hanya diwajibkan pada awal paragraf ke-1.
+    PASS = pemeriksaan lolos. FAILED = pelanggaran aturan.
+    Indentasi 5 spasi hanya diwajibkan pada awal paragraf ke-1. Semua data tersimpan otomatis di browser saat di-refresh.
   </p>
 </div>
 
-<footer>CS REVIEWER • STRICT OFFLINE VERSION</footer>
+<footer>CS REVIEWER • OFFLINE VERSION</footer>
 </div>
 
 <script>
 const storyInput = document.getElementById("story");
 const HISTORY_KEY = "cs_reviewer_history_v1";
+const SESSION_KEY = "cs_reviewer_session_v1";
+
+let currentMode = "strict";
 let lastReport = "";
 
 function normalizeText(raw) {
@@ -626,6 +678,21 @@ function normalizeForPlagiarism(raw) {
     .trim();
 }
 
+function saveSessionState(extra = {}) {
+  try {
+    const prev = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}");
+    const nextState = {
+      story: storyInput.value,
+      mode: currentMode,
+      lastReport: extra.lastReport !== undefined ? extra.lastReport : (prev.lastReport || ""),
+      resultData: extra.resultData !== undefined ? extra.resultData : (prev.resultData || null)
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(nextState));
+  } catch {
+    // Abaikan jika penyimpanan gagal
+  }
+}
+
 function loadHistory() {
   try {
     const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
@@ -691,7 +758,9 @@ function renderHistoryList() {
     const rateBadge = document.createElement("span");
     rateBadge.className = "history-meta";
     rateBadge.style.marginLeft = "8px";
-    rateBadge.textContent = typeof item.rate === "number" ? `• Rate: ${item.rate}%` : "";
+    const modeText = item.mode === "normal" ? "Normal" : "Ketat";
+    const ratePart = typeof item.rate === "number" ? `• Rate: ${item.rate}%` : "";
+    rateBadge.textContent = `• Mode: ${modeText} ${ratePart}`;
 
     const meta = document.createElement("div");
     meta.className = "history-meta";
@@ -700,7 +769,7 @@ function renderHistoryList() {
 
     leftInfo.appendChild(nameTitle);
     leftInfo.appendChild(statusBadge);
-    if (rateBadge.textContent) leftInfo.appendChild(rateBadge);
+    leftInfo.appendChild(rateBadge);
     leftInfo.appendChild(meta);
 
     const btnGroup = document.createElement("div");
@@ -754,6 +823,7 @@ function loadStoryFromHistory(index) {
 
   storyInput.value = entry.storyText;
   updateStats();
+  saveSessionState();
   storyInput.scrollIntoView({ behavior: "smooth" });
   storyInput.focus();
 
@@ -778,6 +848,25 @@ function clearHistory() {
   statusEl.textContent = "Riwayat CS di localStorage telah dihapus.";
 }
 
+function setMode(mode) {
+  currentMode = mode === "normal" ? "normal" : "strict";
+  const strictBtn = document.getElementById("modeStrictBtn");
+  const normalBtn = document.getElementById("modeNormalBtn");
+  const hint = document.getElementById("modeHint");
+
+  if (currentMode === "strict") {
+    strictBtn.classList.add("active");
+    normalBtn.classList.remove("active");
+    hint.textContent = "Mode Ketat: Wajib 0 kesalahan (FAILED = 0) & minimal 150 kata untuk ACCEPT.";
+  } else {
+    normalBtn.classList.add("active");
+    strictBtn.classList.remove("active");
+    hint.textContent = "Mode Normal: Toleransi maksimal 1 kesalahan (FAILED <= 1) & minimal 100 kata untuk ACCEPT.";
+  }
+
+  saveSessionState();
+}
+
 function getQualityRating(rate) {
   if (rate === 100) return { label: "Sempurna (100% Lolos Aturan)", color: "#43e39b" };
   if (rate >= 80) return { label: "Bagus, Tinggal Sedikit Perbaikan", color: "#69c9ff" };
@@ -799,7 +888,92 @@ function updateStats() {
 storyInput.addEventListener("input", () => {
   document.getElementById("inputStatus").textContent = "";
   updateStats();
+  saveSessionState();
 });
+
+function renderResultUI(data, animateBar = true) {
+  const {
+    finalStatus,
+    passed,
+    failed,
+    maxAllowedFailed,
+    modeLabel,
+    rate,
+    passedChecks,
+    totalChecks,
+    ratingInfo,
+    shortReasons,
+    checks
+  } = data;
+
+  const resultTitle = document.getElementById("resultTitle");
+  resultTitle.textContent = finalStatus;
+  resultTitle.className = passed ? "accept" : "denied";
+
+  document.getElementById("resultDescription").textContent = passed
+    ? `Memenuhi syarat kelulusan pada ${modeLabel}.`
+    : `Character Story ditolak pada ${modeLabel} karena melebihi batas pelanggaran.`;
+
+  document.getElementById("errorCount").textContent =
+    `Total Kesalahan (FAILED): ${failed} | Batas ACCEPT: maks. ${maxAllowedFailed}`;
+
+  document.getElementById("ratePercent").textContent = `${rate}%`;
+  document.getElementById("ratePercent").style.color = ratingInfo.color;
+  document.getElementById("ratePoints").textContent = `${passedChecks}/${totalChecks} Aturan Lolos`;
+  document.getElementById("rateLabel").textContent = ratingInfo.label;
+  document.getElementById("rateLabel").style.color = ratingInfo.color;
+  document.getElementById("rateSub").textContent =
+    currentMode === "strict"
+      ? "Mode Ketat: ACCEPT mewajibkan 100% (0 FAILED)."
+      : "Mode Normal: ACCEPT mengizinkan maksimal 1 FAILED.";
+
+  const progressFill = document.getElementById("progressFill");
+  if (animateBar) {
+    progressFill.style.width = "0%";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        progressFill.style.width = `${rate}%`;
+      });
+    });
+  } else {
+    progressFill.style.width = `${rate}%`;
+  }
+
+  const reasonsBox = document.getElementById("reasonsBox");
+  const reasonsList = document.getElementById("reasonsList");
+  reasonsList.innerHTML = "";
+
+  if (!passed && shortReasons.length > 0) {
+    shortReasons.forEach(reason => {
+      const li = document.createElement("li");
+      li.textContent = reason;
+      reasonsList.appendChild(li);
+    });
+    reasonsBox.style.display = "block";
+  } else {
+    reasonsBox.style.display = "none";
+  }
+
+  const checksBox = document.getElementById("checks");
+  checksBox.innerHTML = "";
+
+  checks.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "item " + (c.status === "fail" ? "fail" : "");
+
+    const title = document.createElement("b");
+    title.textContent = (c.status === "pass" ? "✓ PASS " : "✕ FAILED ") + c.title;
+
+    const detail = document.createElement("small");
+    detail.textContent = c.detail;
+
+    div.appendChild(title);
+    div.appendChild(detail);
+    checksBox.appendChild(div);
+  });
+
+  document.getElementById("resultPanel").style.display = "block";
+}
 
 function checkStory() {
   const raw = normalizeText(storyInput.value);
@@ -817,6 +991,11 @@ function checkStory() {
   statusEl.style.color = "#43e39b";
   statusEl.textContent = "";
   document.getElementById("copyStatus").textContent = "";
+
+  const isStrict = currentMode === "strict";
+  const maxAllowedFailed = isStrict ? 0 : 1;
+  const minWords = isStrict ? 150 : 100;
+  const modeLabel = isStrict ? "Mode Ketat" : "Mode Normal";
 
   const checks = [];
   const shortReasons = [];
@@ -900,7 +1079,9 @@ function checkStory() {
   // 5. LATAR BELAKANG MASA KECIL
   const childhoodKeywords = text.match(/\b(masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak)\b/gi) || [];
   const childhoodContext = /\b(lingkungan|jalan|kampung|desa|kota|sekolah|bermain|keluarga|orang tua|ayah|ibu|kakak|adik|sakit|kekurangan|miskin|sederhana)\b/i.test(text);
-  const childhoodDetailOK = childhoodKeywords.length >= 1 && childhoodContext && (paragraphs[0] || "").length >= 160;
+  const childhoodDetailOK = isStrict
+    ? (childhoodKeywords.length >= 1 && childhoodContext && (paragraphs[0] || "").length >= 160)
+    : (childhoodKeywords.length >= 1 || childhoodContext);
 
   add(
     "Latar belakang masa kecil",
@@ -1019,11 +1200,11 @@ function checkStory() {
 
   add(
     "Kelengkapan panjang cerita",
-    wordCount >= 150
-      ? `Jumlah kata memenuhi batas minimal (${wordCount} kata).`
-      : `Cerita terlalu pendek (${wordCount} kata, minimal 150 kata).`,
-    wordCount >= 150,
-    `Jumlah kata kurang dari 150 (${wordCount} kata).`
+    wordCount >= minWords
+      ? `Jumlah kata memenuhi batas minimal (${wordCount} kata, min. ${minWords}).`
+      : `Cerita terlalu pendek (${wordCount} kata, minimal ${minWords} kata).`,
+    wordCount >= minWords,
+    `Jumlah kata kurang dari ${minWords} (${wordCount} kata).`
   );
 
   // 14. KESINAMBUNGAN ALUR
@@ -1050,11 +1231,11 @@ function checkStory() {
     "Mengandung unsur fantasi."
   );
 
-  // HITUNG RATE 0% - 100% & STATUS (WAJIB 0 FAILED UNTUK ACCEPT)
+  // HITUNG RATE 0% - 100% & STATUS BERDASARKAN MODE
   const totalChecks = checks.length;
   const passedChecks = totalChecks - failed;
   const rate = Math.max(0, Math.min(100, Math.round((passedChecks / totalChecks) * 100)));
-  const passed = failed === 0;
+  const passed = failed <= maxAllowedFailed;
   const finalStatus = passed ? "ACCEPT" : "DENIED";
   const ratingInfo = getQualityRating(rate);
 
@@ -1063,6 +1244,7 @@ function checkStory() {
     history.push({
       name: currentName,
       status: finalStatus,
+      mode: currentMode,
       rate,
       storyText: raw,
       signature,
@@ -1072,68 +1254,26 @@ function checkStory() {
     renderHistoryList();
   }
 
-  const resultTitle = document.getElementById("resultTitle");
-  resultTitle.textContent = finalStatus;
-  resultTitle.className = passed ? "accept" : "denied";
+  const resultData = {
+    finalStatus,
+    passed,
+    failed,
+    maxAllowedFailed,
+    modeLabel,
+    rate,
+    passedChecks,
+    totalChecks,
+    ratingInfo,
+    shortReasons,
+    checks
+  };
 
-  document.getElementById("resultDescription").textContent = passed
-    ? "Semua aturan terpenuhi tanpa kesalahan (Mode Ketat)."
-    : "Character Story ditolak karena ada pelanggaran aturan (Mode Ketat tanpa toleransi).";
-
-  document.getElementById("errorCount").textContent =
-    `Total Kesalahan (FAILED): ${failed} | Batas ACCEPT: 0`;
-
-  document.getElementById("ratePercent").textContent = `${rate}%`;
-  document.getElementById("ratePercent").style.color = ratingInfo.color;
-  document.getElementById("ratePoints").textContent = `${passedChecks}/${totalChecks} Aturan Lolos`;
-  document.getElementById("rateLabel").textContent = ratingInfo.label;
-  document.getElementById("rateLabel").style.color = ratingInfo.color;
-
-  const progressFill = document.getElementById("progressFill");
-  progressFill.style.width = "0%";
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      progressFill.style.width = `${rate}%`;
-    });
-  });
-
-  const reasonsBox = document.getElementById("reasonsBox");
-  const reasonsList = document.getElementById("reasonsList");
-  reasonsList.innerHTML = "";
-
-  if (!passed && shortReasons.length > 0) {
-    shortReasons.forEach(reason => {
-      const li = document.createElement("li");
-      li.textContent = reason;
-      reasonsList.appendChild(li);
-    });
-    reasonsBox.style.display = "block";
-  } else {
-    reasonsBox.style.display = "none";
-  }
-
-  const checksBox = document.getElementById("checks");
-  checksBox.innerHTML = "";
-
-  checks.forEach(c => {
-    const div = document.createElement("div");
-    div.className = "item " + (c.status === "fail" ? "fail" : "");
-
-    const title = document.createElement("b");
-    title.textContent = (c.status === "pass" ? "✓ PASS " : "✕ FAILED ") + c.title;
-
-    const detail = document.createElement("small");
-    detail.textContent = c.detail;
-
-    div.appendChild(title);
-    div.appendChild(detail);
-    checksBox.appendChild(div);
-  });
+  renderResultUI(resultData, true);
 
   lastReport =
-    `HASIL CS REVIEWER (STRICT): ${finalStatus}\n` +
+    `HASIL CS REVIEWER (${modeLabel.toUpperCase()}): ${finalStatus}\n` +
     `Rate Kebagusan CS: ${rate}% (${passedChecks}/${totalChecks} aturan lolos)\n` +
-    `Total Kesalahan: ${failed}\n` +
+    `Total Kesalahan: ${failed} (Batas ACCEPT: maks. ${maxAllowedFailed})\n` +
     (!passed && shortReasons.length
       ? `Alasan Singkat:\n${shortReasons.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\n`
       : "\n") +
@@ -1141,7 +1281,7 @@ function checkStory() {
       `${c.status === "pass" ? "[PASS]" : "[FAILED]"} ${c.title}\n${c.detail}`
     ).join("\n\n");
 
-  document.getElementById("resultPanel").style.display = "block";
+  saveSessionState({ lastReport, resultData });
   document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth" });
 }
 
@@ -1152,6 +1292,7 @@ function resetStory() {
   document.getElementById("inputStatus").textContent = "";
   document.getElementById("copyStatus").textContent = "";
   updateStats();
+  saveSessionState({ lastReport: "", resultData: null });
   storyInput.focus();
 }
 
@@ -1170,7 +1311,31 @@ function copyReport() {
     });
 }
 
-updateStats();
+function restoreSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}");
+    if (saved.mode === "normal" || saved.mode === "strict") {
+      setMode(saved.mode);
+    } else {
+      setMode("strict");
+    }
+    if (typeof saved.story === "string") {
+      storyInput.value = saved.story;
+    }
+    if (typeof saved.lastReport === "string") {
+      lastReport = saved.lastReport;
+    }
+    updateStats();
+    if (saved.resultData && saved.resultData.checks) {
+      renderResultUI(saved.resultData, false);
+    }
+  } catch {
+    setMode("strict");
+    updateStats();
+  }
+}
+
+restoreSession();
 </script>
 
 </body>
