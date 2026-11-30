@@ -299,6 +299,11 @@ textarea:focus{
   box-shadow:0 0 0 4px rgba(56, 189, 248, 0.24);
 }
 
+textarea.jump-pulse{
+  border-color:#f43f5e !important;
+  box-shadow:0 0 0 5px rgba(244, 63, 94, 0.35) !important;
+}
+
 .actions{
   display:flex;
   align-items:center;
@@ -582,7 +587,7 @@ body:not(.dark) .rate-value{
   line-height:1.5;
 }
 
-.reasons-box{
+.reasons-box, .spacing-box{
   text-align:left;
   margin-bottom:16px;
   padding:15px 18px;
@@ -591,20 +596,28 @@ body:not(.dark) .rate-value{
   border:1px solid rgba(244, 63, 94, 0.35);
 }
 
-body:not(.dark) .reasons-box{
+body:not(.dark) .reasons-box,
+body:not(.dark) .spacing-box{
   background:#fff1f2;
   border:1px solid #fecdd3;
 }
 
-.reasons-box b{
+.reasons-box b, .spacing-box b{
   display:block;
   color:#fb7185;
-  margin-bottom:8px;
+  margin-bottom:6px;
   font-size:14px;
 }
 
-body:not(.dark) .reasons-box b{
+body:not(.dark) .reasons-box b,
+body:not(.dark) .spacing-box b{
   color:#be123c;
+}
+
+.spacing-helper{
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:10px;
 }
 
 .reasons-box ul{
@@ -613,6 +626,49 @@ body:not(.dark) .reasons-box b{
   color:var(--ink);
   font-size:13px;
   line-height:1.65;
+}
+
+.spacing-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:6px;
+}
+
+button.spacing-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:9px;
+  font-family:'Consolas', 'Courier New', monospace;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  background:rgba(244, 63, 94, 0.18);
+  color:#fda4af;
+  border:1px solid rgba(244, 63, 94, 0.45);
+  transition:transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+button.spacing-chip:hover{
+  transform:translateY(-2px);
+  background:rgba(244, 63, 94, 0.28);
+  box-shadow:0 4px 12px rgba(244, 63, 94, 0.25);
+}
+
+button.spacing-chip:active{
+  transform:scale(0.95);
+}
+
+body:not(.dark) button.spacing-chip{
+  background:#ffe4e6;
+  color:#9f1239;
+  border:1px solid #fda4af;
+}
+
+body:not(.dark) button.spacing-chip:hover{
+  background:#fecdd3;
 }
 
 .item{
@@ -746,9 +802,9 @@ footer{
 <div class="container">
 
 <header>
-  <div class="pill"><span class="dot"></span>ONLINE • Dark/Light UI • Strict/Normal Mode</div>
+  <div class="pill"><span class="dot"></span>ONLINE • Dark/Light UI • Spacing Jump</div>
   <h1>CS REVIEWER</h1>
-  <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • LocalStorage History & Plagiarism Check</p>
+  <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • Comma/Period Spacing Jump</p>
 </header>
 
 <div class="panel">
@@ -776,7 +832,7 @@ footer{
   <div class="loading-card" id="loadingCard">
     <div class="loading-top">
       <div class="spinner"></div>
-      <div class="loading-text" id="loadingText">Memeriksa struktur paragraf, tanda baca, dan riwayat copy-paste...</div>
+      <div class="loading-text" id="loadingText">Memeriksa struktur paragraf, spasi koma/titik, dan riwayat copy-paste...</div>
     </div>
     <div class="loading-bar-track">
       <div class="loading-bar-fill"></div>
@@ -837,6 +893,12 @@ footer{
       </div>
       <div class="rate-sub" id="rateSub">Dihitung dari persentase kriteria yang lolos.</div>
     </div>
+  </div>
+
+  <div class="spacing-box" id="spacingBox" style="display:none">
+    <b>Penempatan Spasi , / . Salah (Klik untuk Jump ke Teks):</b>
+    <div class="spacing-helper">Klik salah satu titik masalah di bawah untuk langsung mengarahkan kursor dan menyorot bagian tersebut di editor.</div>
+    <div class="spacing-chips" id="spacingChips"></div>
   </div>
 
   <div class="reasons-box" id="reasonsBox" style="display:none">
@@ -907,6 +969,97 @@ function getParagraphs(raw) {
 function getWords(raw) {
   const cleaned = normalizeText(raw).trim();
   return cleaned.match(/\S+/g) || [];
+}
+
+function getLineNumberAt(text, index) {
+  return text.slice(0, index).split("\n").length;
+}
+
+// Cari semua posisi salah spasi pada koma (,) dan titik (.) beserta indeks karakternya
+function findSpacingErrors(rawText) {
+  const issues = [];
+  const seenRanges = new Set();
+
+  function addIssue(start, end, label, reason) {
+    if (start < 0 || end <= start || end > rawText.length) return;
+    const key = `${start}:${end}`;
+    if (seenRanges.has(key)) return;
+    seenRanges.add(key);
+
+    const line = getLineNumberAt(rawText, start);
+    const snippet = rawText.slice(start, end).replace(/\n/g, "↵");
+    issues.push({
+      start,
+      end,
+      line,
+      snippet,
+      label: `${label} • "${snippet}" (Baris ${line})`,
+      reason
+    });
+  }
+
+  // 1. Spasi sebelum koma atau titik (contoh: "kata ,", "kalimat .")
+  for (const m of rawText.matchAll(/[ \t]+[,](?!\s*,\s*,)/g)) {
+    const start = m.index;
+    const end = start + m[0].length;
+    addIssue(start, end, "Spasi sebelum koma", "Ada spasi sebelum tanda koma (,).");
+  }
+
+  for (const m of rawText.matchAll(/[ \t]+[.]/g)) {
+    const start = m.index;
+    const end = start + m[0].length;
+    // Abaikan jika bagian dari elipsis " . . ."
+    if (/^\s*\.\s*\.\s*\.$/.test(rawText.slice(start, start + 6))) continue;
+    addIssue(start, end, "Spasi sebelum titik", "Ada spasi sebelum tanda titik (.).");
+  }
+
+  // 2. Tidak ada spasi setelah koma (contoh: "hari,tepatnya")
+  for (const m of rawText.matchAll(/,(?![ \t\r\n])[^\s,]/g)) {
+    const start = m.index;
+    const end = start + m[0].length;
+    addIssue(start, end, "Kurang spasi setelah ,", "Tidak ada spasi setelah tanda koma (,).");
+  }
+
+  // 3. Tidak ada spasi setelah titik (contoh: "selesai.Kemudian", abaikan elipsis "..." dan angka desimal/tanggal)
+  for (const m of rawText.matchAll(/\.+(?![ \t\r\n.])[^\s.]/g)) {
+    const full = m[0];
+    if (full.includes("...")) continue;
+    const start = m.index;
+    const end = start + full.length;
+    const charBefore = start > 0 ? rawText[start - 1] : "";
+    const charAfter = full[full.length - 1] || "";
+    if (/\d/.test(charBefore) && /\d/.test(charAfter)) continue;
+    addIssue(start, end, "Kurang spasi setelah .", "Tidak ada spasi setelah tanda titik (.).");
+  }
+
+  issues.sort((a, b) => a.start - b.start);
+  return issues;
+}
+
+// Jump langsung ke posisi karakter kesalahan spasi di textarea
+function jumpToSpacingIssue(issue) {
+  if (!issue) return;
+  const value = storyInput.value;
+  if (issue.start < 0 || issue.end > value.length) return;
+
+  const lineIndex = Math.max(0, issue.line - 1);
+  const lineHeight = parseFloat(getComputedStyle(storyInput).lineHeight) || 26;
+
+  storyInput.scrollIntoView({ behavior: "smooth", block: "center" });
+  storyInput.focus();
+  storyInput.setSelectionRange(issue.start, issue.end);
+
+  const targetScrollTop = Math.max(0, (lineIndex * lineHeight) - (storyInput.clientHeight / 2));
+  storyInput.scrollTop = targetScrollTop;
+
+  storyInput.classList.remove("jump-pulse");
+  void storyInput.offsetWidth;
+  storyInput.classList.add("jump-pulse");
+  setTimeout(() => storyInput.classList.remove("jump-pulse"), 900);
+
+  const statusEl = document.getElementById("inputStatus");
+  statusEl.style.color = "#f43f5e";
+  statusEl.textContent = `Jump ke "${issue.snippet}" di Baris ${issue.line}`;
 }
 
 function extractCharacterName(raw) {
@@ -1197,6 +1350,7 @@ function renderResultUI(data, animateBar = true) {
     passedChecks,
     totalChecks,
     ratingInfo,
+    spacingIssues,
     shortReasons,
     checks
   } = data;
@@ -1232,6 +1386,25 @@ function renderResultUI(data, animateBar = true) {
     });
   } else {
     progressFill.style.width = `${rate}%`;
+  }
+
+  const spacingBox = document.getElementById("spacingBox");
+  const spacingChipsEl = document.getElementById("spacingChips");
+  spacingChipsEl.innerHTML = "";
+
+  if (Array.isArray(spacingIssues) && spacingIssues.length > 0) {
+    spacingIssues.forEach(issue => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "spacing-chip";
+      chip.title = `Klik untuk jump ke baris ${issue.line}`;
+      chip.innerHTML = `<span>${issue.label}</span><span>↗</span>`;
+      chip.onclick = () => jumpToSpacingIssue(issue);
+      spacingChipsEl.appendChild(chip);
+    });
+    spacingBox.style.display = "block";
+  } else {
+    spacingBox.style.display = "none";
   }
 
   const reasonsBox = document.getElementById("reasonsBox");
@@ -1483,27 +1656,16 @@ function executeCheckStory() {
   );
 
   // 11. PENULISAN KATA & SPASI SETELAH KOMA / TITIK
+  const spacingIssues = findSpacingErrors(raw);
   const punctuationIssues = [];
   const withoutEllipsis = raw.replace(/\.{3}|…/g, "");
 
-  // Tidak boleh ada spasi sebelum tanda baca
-  if (/[ \t]+[,.!?;:]/.test(withoutEllipsis)) {
-    punctuationIssues.push("Ada spasi sebelum tanda baca.");
+  if (spacingIssues.length > 0) {
+    punctuationIssues.push(`Ada ${spacingIssues.length} kesalahan penempatan spasi pada koma (,)/titik (.).`);
   }
-
-  // Harus ada spasi setelah koma (,) atau titik (.) jika langsung diikuti huruf/angka (kecuali desimal angka seperti 2.5 atau tanggal 01.01.2000)
-  const missingSpaceAfterComma = /,(?!\s|$|\n)\S/.test(withoutEllipsis);
-  const missingSpaceAfterPeriod = /(?<!\d)\.(?!\s|$|\n|\d)[A-Za-zÀ-ÖØ-Þ]/.test(withoutEllipsis);
-  if (missingSpaceAfterComma || missingSpaceAfterPeriod) {
-    punctuationIssues.push("Tidak ada spasi setelah koma (,) atau titik (.).");
-  }
-
-  // Tidak boleh ada tanda baca berulang (selain elipsis yang sudah dibersihkan)
   if (/([,.!?;:])\1+/.test(withoutEllipsis)) {
     punctuationIssues.push("Ada tanda baca berulang.");
   }
-
-  // Harus diakhiri tanda baca di akhir cerita
   if (/[^\s.!?…]$/.test(raw.trim())) {
     punctuationIssues.push("Cerita belum diakhiri tanda baca.");
   }
@@ -1605,6 +1767,7 @@ function executeCheckStory() {
     passedChecks,
     totalChecks,
     ratingInfo,
+    spacingIssues,
     shortReasons,
     checks
   };
@@ -1615,6 +1778,7 @@ function executeCheckStory() {
     `HASIL CS REVIEWER (${modeLabel.toUpperCase()}): ${finalStatus}\n` +
     `Rate Kebagusan CS: ${rate}% (${passedChecks}/${totalChecks} aturan lolos)\n` +
     `Total Kesalahan: ${failed} (Batas ACCEPT: maks. ${maxAllowedFailed})\n` +
+    (spacingIssues.length > 0 ? `Masalah Spasi ,/.: ${spacingIssues.map(s => s.label).join(" | ")}\n` : "") +
     (!passed && shortReasons.length
       ? `Alasan Singkat:\n${shortReasons.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\n`
       : "\n") +
