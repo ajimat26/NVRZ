@@ -549,7 +549,7 @@ footer{
 
   <p class="note">
     PASS = pemeriksaan lolos. FAILED = pelanggaran aturan (langsung DENIED, tanpa toleransi).
-    Indentasi 5 spasi dicek khusus pada awal kalimat pembuka setiap paragraf.
+    Indentasi 5 spasi hanya diwajibkan pada awal paragraf ke-1.
   </p>
 </div>
 
@@ -856,19 +856,19 @@ function checkStory() {
     `Jumlah paragraf ${paragraphs.length} (wajib 5).`
   );
 
-  // 2. 5 SPASI HANYA DI AWAL PARAGRAF SAJA
-  const indentOK = paragraphs.length === 5 && paragraphs.every(p => {
-    const openingLine = p.split("\n")[0] || "";
-    return /^ {5}\S/.test(openingLine) && !/^ {6}/.test(openingLine);
-  });
+  // 2. 5 SPASI HANYA DI AWAL PARAGRAF KE-1 SAJA
+  const firstParagraphOpeningLine = (paragraphs[0] || "").split("\n")[0] || "";
+  const indentOK = paragraphs.length >= 1 &&
+    /^ {5}\S/.test(firstParagraphOpeningLine) &&
+    !/^ {6}/.test(firstParagraphOpeningLine);
 
   add(
-    "Indentasi awal paragraf",
+    "Indentasi paragraf ke-1",
     indentOK
-      ? "Awal setiap paragraf diawali tepat 5 spasi."
-      : "Awal kalimat pembuka setiap paragraf wajib diawali tepat 5 spasi.",
+      ? "Awal paragraf ke-1 diawali tepat 5 spasi."
+      : "Awal kalimat pembuka paragraf ke-1 wajib diawali tepat 5 spasi.",
     indentOK,
-    "Awal paragraf tidak tepat 5 spasi."
+    "Awal paragraf ke-1 tidak tepat 5 spasi."
   );
 
   // 3. INFORMASI KELAHIRAN
