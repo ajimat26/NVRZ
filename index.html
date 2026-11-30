@@ -3,89 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CS Reviewer</title>
+<title>CS Reviewer • Online</title>
 
 <style>
 :root{
-  --bg:#060b14;
-  --bg-2:#0b1322;
-  --panel:rgba(15, 25, 43, 0.92);
-  --panel-soft:#08101f;
-  --border:#253858;
-  --accent:#69c9ff;
-  --accent-2:#38bdf8;
-  --glow:rgba(105, 201, 255, 0.22);
-  --text:#eef4ff;
-  --muted:#96a8c8;
-  --pass:#43e39b;
-  --fail:#ff6475;
-  --warn:#ffc45e;
+  --bg-start:#5aa9ff;
+  --bg-mid:#82a7ff;
+  --bg-end:#f4a8d8;
+  --card:#ffffff;
+  --card-soft:#f5f8ff;
+  --card-tint:#eef3ff;
+  --ink:#1b2540;
+  --muted:#5f6f92;
+  --blue-1:#2563eb;
+  --blue-2:#38bdf8;
+  --pink-1:#ec4899;
+  --border:#dce5f7;
+  --pass:#12b981;
+  --fail:#ef4444;
+  --warn:#f59e0b;
+  --shadow:0 18px 42px rgba(30, 58, 138, 0.16);
 }
 
 *{box-sizing:border-box}
 
 body{
   margin:0;
-  padding:26px 18px 44px;
+  padding:28px 18px 50px;
   background:
-    radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.16), transparent 42%),
-    radial-gradient(circle at 88% 12%, rgba(105, 201, 255, 0.11), transparent 38%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
-  color:var(--text);
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.45), transparent 36%),
+    radial-gradient(circle at 92% 16%, rgba(244, 114, 182, 0.35), transparent 40%),
+    linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
+  color:var(--ink);
   font-family:'Segoe UI', Arial, sans-serif;
   min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
+  background-size:36px 36px;
+  pointer-events:none;
+  z-index:0;
+}
+
+.orb{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(45px);
+  pointer-events:none;
+  z-index:0;
+  animation:floatOrb 8s ease-in-out infinite alternate;
+}
+
+.orb-1{
+  width:240px;
+  height:240px;
+  top:-50px;
+  left:-50px;
+  background:rgba(56, 189, 248, 0.42);
+}
+
+.orb-2{
+  width:270px;
+  height:270px;
+  bottom:-70px;
+  right:-60px;
+  background:rgba(244, 114, 182, 0.4);
+  animation-delay:1.5s;
+}
+
+@keyframes floatOrb{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(16px,20px) scale(1.08)}
 }
 
 .container{
   max-width:980px;
   margin:auto;
+  position:relative;
+  z-index:1;
 }
 
 header{
   text-align:center;
-  margin:14px 0 28px;
-  padding:24px 20px;
-  border-radius:18px;
-  background:linear-gradient(180deg, rgba(18, 31, 54, 0.85), rgba(10, 18, 33, 0.75));
-  border:1px solid rgba(105, 201, 255, 0.22);
-  box-shadow:0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+  margin:10px 0 24px;
+  padding:26px 22px;
+  border-radius:22px;
+  background:rgba(255, 255, 255, 0.86);
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:var(--shadow);
 }
 
 .pill{
   display:inline-flex;
   align-items:center;
   gap:8px;
-  padding:5px 13px;
+  padding:6px 14px;
   border-radius:999px;
   font-size:11px;
-  font-weight:700;
-  letter-spacing:0.8px;
+  font-weight:800;
+  letter-spacing:1px;
   text-transform:uppercase;
-  color:var(--accent);
-  background:rgba(105, 201, 255, 0.12);
-  border:1px solid rgba(105, 201, 255, 0.3);
+  color:#1d4ed8;
+  background:linear-gradient(90deg, rgba(56,189,248,0.2), rgba(244,114,182,0.22));
+  border:1px solid rgba(59,130,246,0.28);
   margin-bottom:12px;
 }
 
 .dot{
-  width:7px;
-  height:7px;
+  width:8px;
+  height:8px;
   border-radius:50%;
-  background:var(--pass);
-  box-shadow:0 0 10px var(--pass);
-  animation:pulse 1.8s infinite;
+  background:#10b981;
+  box-shadow:0 0 12px #10b981;
+  animation:pulseDot 1.6s infinite;
 }
 
-@keyframes pulse{
+@keyframes pulseDot{
   0%,100%{transform:scale(1);opacity:1}
-  50%{transform:scale(1.35);opacity:0.65}
+  50%{transform:scale(1.38);opacity:0.6}
 }
 
 header h1{
   margin:0 0 8px;
-  font-size:32px;
-  letter-spacing:2.5px;
-  background:linear-gradient(90deg, #9be0ff, #69c9ff, #38bdf8);
+  font-size:33px;
+  letter-spacing:2px;
+  background:linear-gradient(90deg, #1d4ed8 0%, #0284c7 48%, #db2777 100%);
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
 }
@@ -98,17 +149,24 @@ header p{
 }
 
 .panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:16px;
+  background:rgba(255, 255, 255, 0.92);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255, 255, 255, 0.85);
+  border-radius:20px;
   padding:22px;
   margin-bottom:18px;
-  box-shadow:0 12px 30px rgba(0, 0, 0, 0.28);
-  transition:border-color 0.2s ease, transform 0.2s ease;
+  box-shadow:var(--shadow);
+  transition:transform 0.2s ease, box-shadow 0.2s ease;
+  animation:fadeUp 0.35s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
 }
 
 .panel:hover{
-  border-color:rgba(105, 201, 255, 0.38);
+  box-shadow:0 22px 48px rgba(29, 78, 216, 0.2);
 }
 
 .editor-head{
@@ -117,68 +175,77 @@ header p{
   justify-content:space-between;
   flex-wrap:wrap;
   gap:12px;
-  margin-bottom:14px;
+  margin-bottom:12px;
 }
 
 h2{
   font-size:18px;
-  color:var(--accent);
+  color:#1e3a8a;
   margin:0;
 }
 
 .mode-switch{
   display:inline-flex;
   align-items:center;
-  background:#08101f;
-  border:1px solid #2b4269;
-  border-radius:11px;
+  background:#eef3ff;
+  border:1px solid #cbd9f7;
+  border-radius:12px;
   padding:4px;
   gap:4px;
 }
 
 .mode-btn{
   padding:7px 14px;
-  border-radius:8px;
+  border-radius:9px;
   border:0;
   background:transparent;
   color:var(--muted);
   font-size:12px;
-  font-weight:700;
+  font-weight:800;
   cursor:pointer;
-  transition:all 0.18s ease;
+  transition:all 0.2s ease;
+}
+
+.mode-btn:hover{
+  color:#1e3a8a;
+}
+
+.mode-btn:active{
+  transform:scale(0.95);
 }
 
 .mode-btn.active{
-  background:linear-gradient(135deg, #7ed3ff, #38bdf8);
-  color:#05101b;
-  box-shadow:0 4px 14px rgba(56, 189, 248, 0.25);
+  background:linear-gradient(135deg, #2563eb 0%, #38bdf8 55%, #ec4899 100%);
+  color:#ffffff;
+  box-shadow:0 5px 14px rgba(37, 99, 235, 0.28);
 }
 
 .mode-hint{
-  font-size:12px;
+  font-size:12.5px;
   color:var(--muted);
   margin-bottom:12px;
 }
 
 textarea{
   width:100%;
-  min-height:340px;
+  min-height:330px;
   resize:vertical;
   padding:16px 18px;
-  border-radius:12px;
-  border:1px solid #30466b;
-  background:var(--panel-soft);
-  color:#f4f8ff;
+  border-radius:14px;
+  border:1.5px solid #c9d8f8;
+  background:#f8faff;
+  color:#162038;
   font-family:'Consolas', 'Courier New', monospace;
   font-size:14px;
   line-height:1.85;
   outline:none;
-  transition:border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 textarea:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px var(--glow);
+  background:#ffffff;
+  border-color:#2563eb;
+  box-shadow:0 0 0 4px rgba(56, 189, 248, 0.24);
 }
 
 .actions{
@@ -189,58 +256,140 @@ textarea:focus{
   margin-top:14px;
 }
 
-button.action-btn{
-  padding:11px 18px;
+button.action-btn, button.sm{
+  position:relative;
+  overflow:hidden;
   border:0;
-  border-radius:10px;
   cursor:pointer;
   font-weight:700;
+  transition:transform 0.14s ease, box-shadow 0.2s ease, filter 0.18s ease;
+}
+
+button.action-btn{
+  padding:11px 18px;
+  border-radius:12px;
   font-size:13px;
-  letter-spacing:0.4px;
-  transition:transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
-}
-
-button.action-btn:hover{
-  transform:translateY(-1px);
-  filter:brightness(1.07);
-}
-
-button.action-btn:active{
-  transform:translateY(0);
+  letter-spacing:0.35px;
 }
 
 button.sm{
   padding:7px 12px;
   font-size:11.5px;
-  border-radius:8px;
-  border:0;
-  cursor:pointer;
-  font-weight:700;
+  border-radius:9px;
+}
+
+button.action-btn:hover, button.sm:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.04);
+}
+
+button.action-btn:active, button.sm:active{
+  transform:scale(0.95);
+}
+
+.ripple{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(255, 255, 255, 0.55);
+  transform:scale(0);
+  animation:rippleAnim 0.55s linear;
+  pointer-events:none;
+}
+
+@keyframes rippleAnim{
+  to{
+    transform:scale(3.4);
+    opacity:0;
+  }
 }
 
 .check{
-  background:linear-gradient(135deg, #7ed3ff, #38bdf8);
-  color:#05101b;
-  box-shadow:0 6px 20px rgba(56, 189, 248, 0.28);
+  background:linear-gradient(135deg, #2563eb 0%, #38bdf8 55%, #ec4899 100%);
+  color:#ffffff;
+  box-shadow:0 8px 22px rgba(37, 99, 235, 0.32);
+}
+
+.check:disabled{
+  opacity:0.8;
+  cursor:wait;
 }
 
 .reset,.copy,.history-btn{
-  background:#1c2b45;
-  color:#e7f0ff;
-  border:1px solid #314870;
+  background:#eef3ff;
+  color:#1e3a8a;
+  border:1px solid #c9d8f8;
 }
 
 .danger{
-  background:rgba(120, 28, 46, 0.35);
-  color:#ff9aa6;
-  border:1px solid rgba(255, 100, 117, 0.4);
+  background:#ffe9ee;
+  color:#be123c;
+  border:1px solid #fecdd3;
 }
 
 .feedback{
   font-size:13px;
-  color:var(--pass);
+  color:#059669;
   margin-left:4px;
-  font-weight:600;
+  font-weight:700;
+}
+
+/* ANIMASI LOADING SAAT CEK CS */
+.loading-card{
+  display:none;
+  margin-top:16px;
+  padding:16px 18px;
+  border-radius:14px;
+  background:linear-gradient(90deg, rgba(56,189,248,0.14), rgba(244,114,182,0.16));
+  border:1px solid rgba(59,130,246,0.26);
+}
+
+.loading-top{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.spinner{
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  border:3px solid rgba(37, 99, 235, 0.2);
+  border-top-color:#2563eb;
+  border-right-color:#ec4899;
+  animation:spin 0.75s linear infinite;
+  flex-shrink:0;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+.loading-text{
+  font-size:13.5px;
+  font-weight:700;
+  color:#1e3a8a;
+}
+
+.loading-bar-track{
+  width:100%;
+  height:8px;
+  border-radius:999px;
+  background:rgba(255, 255, 255, 0.75);
+  overflow:hidden;
+}
+
+.loading-bar-fill{
+  height:100%;
+  width:38%;
+  border-radius:999px;
+  background:linear-gradient(90deg, #2563eb, #38bdf8, #ec4899);
+  animation:slideBar 1s ease-in-out infinite alternate;
+}
+
+@keyframes slideBar{
+  0%{transform:translateX(0%);width:35%}
+  100%{transform:translateX(165%);width:45%}
 }
 
 .stats{
@@ -251,10 +400,10 @@ button.sm{
 }
 
 .stat{
-  background:linear-gradient(180deg, rgba(10, 19, 36, 0.95), rgba(7, 13, 25, 0.95));
-  border:1px solid #243654;
+  background:linear-gradient(180deg, #f9fbff 0%, #eef4ff 100%);
+  border:1px solid #d4e0f8;
   padding:14px 15px;
-  border-radius:12px;
+  border-radius:14px;
   position:relative;
   overflow:hidden;
 }
@@ -263,20 +412,21 @@ button.sm{
   content:"";
   position:absolute;
   inset:0 0 auto 0;
-  height:2px;
-  background:linear-gradient(90deg, transparent, rgba(105, 201, 255, 0.55), transparent);
+  height:3px;
+  background:linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
 }
 
 .stat small{
   display:block;
   color:var(--muted);
   font-size:12px;
+  font-weight:600;
   margin-bottom:6px;
 }
 
 .stat strong{
   font-size:22px;
-  color:#ffffff;
+  color:#162242;
 }
 
 .result-grid{
@@ -291,9 +441,9 @@ button.sm{
 }
 
 .result-box, .rate-box{
-  background:var(--panel-soft);
-  border:1px solid #253858;
-  border-radius:14px;
+  background:#f7faff;
+  border:1px solid #d4e0f8;
+  border-radius:16px;
   padding:20px;
 }
 
@@ -310,13 +460,14 @@ button.sm{
   letter-spacing:1.5px;
 }
 
-.accept{color:var(--pass);text-shadow:0 0 22px rgba(67, 227, 155, 0.25)}
-.denied{color:var(--fail);text-shadow:0 0 22px rgba(255, 100, 117, 0.25)}
+.accept{color:#059669}
+.denied{color:#dc2626}
 
 .error-count{
   font-size:13px;
   color:var(--muted);
-  margin:6px 0 0;
+  margin:8px 0 0;
+  font-weight:600;
 }
 
 .rate-header{
@@ -324,7 +475,7 @@ button.sm{
   align-items:baseline;
   justify-content:space-between;
   gap:10px;
-  margin-bottom:8px;
+  margin-bottom:6px;
 }
 
 .rate-header span{
@@ -332,12 +483,13 @@ button.sm{
   color:var(--muted);
   text-transform:uppercase;
   letter-spacing:0.6px;
+  font-weight:700;
 }
 
 .rate-value{
   font-size:30px;
   font-weight:800;
-  color:var(--accent);
+  color:#2563eb;
 }
 
 .rate-label{
@@ -350,8 +502,7 @@ button.sm{
   width:100%;
   height:12px;
   border-radius:999px;
-  background:#122038;
-  border:1px solid #263c61;
+  background:#e2ebfc;
   overflow:hidden;
 }
 
@@ -359,7 +510,7 @@ button.sm{
   height:100%;
   width:0%;
   border-radius:999px;
-  background:linear-gradient(90deg, #ff6475 0%, #ffc45e 50%, #43e39b 100%);
+  background:linear-gradient(90deg, #ec4899 0%, #38bdf8 55%, #10b981 100%);
   transition:width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -374,14 +525,14 @@ button.sm{
   text-align:left;
   margin-bottom:16px;
   padding:15px 18px;
-  border-radius:12px;
-  background:rgba(92, 22, 37, 0.28);
-  border:1px solid rgba(255, 100, 117, 0.42);
+  border-radius:14px;
+  background:#fff1f2;
+  border:1px solid #fecdd3;
 }
 
 .reasons-box b{
   display:block;
-  color:#ff9ba7;
+  color:#be123c;
   margin-bottom:8px;
   font-size:14px;
 }
@@ -389,7 +540,7 @@ button.sm{
 .reasons-box ul{
   margin:0;
   padding-left:18px;
-  color:#ffd6dc;
+  color:#881337;
   font-size:13px;
   line-height:1.65;
 }
@@ -397,21 +548,21 @@ button.sm{
 .item{
   padding:13px 15px;
   margin:10px 0;
-  border-radius:10px;
-  background:var(--panel-soft);
-  border:1px solid #1f304d;
+  border-radius:12px;
+  background:#f8faff;
+  border:1px solid #dce6fa;
   border-left:4px solid var(--pass);
-  transition:transform 0.15s ease, border-color 0.15s ease;
+  transition:transform 0.15s ease;
 }
 
 .item:hover{
-  transform:translateX(2px);
+  transform:translateX(3px);
 }
 
 .item.fail{
-  border-color:rgba(255, 100, 117, 0.35);
+  border-color:#fecdd3;
   border-left:4px solid var(--fail);
-  background:rgba(36, 13, 22, 0.45);
+  background:#fff5f6;
 }
 
 .item b{
@@ -421,15 +572,15 @@ button.sm{
 }
 
 .item small{
-  color:#b6c6e3;
+  color:#4c5d7e;
   line-height:1.6;
   display:block;
 }
 
 .history-card{
-  background:var(--panel-soft);
-  border:1px solid #243654;
-  border-radius:12px;
+  background:#f8faff;
+  border:1px solid #d4e0f8;
+  border-radius:14px;
   padding:15px;
   margin-bottom:12px;
 }
@@ -445,22 +596,22 @@ button.sm{
 
 .badge{
   font-size:11px;
-  font-weight:700;
+  font-weight:800;
   padding:3px 10px;
   border-radius:999px;
   display:inline-block;
 }
 
 .badge.accept{
-  background:rgba(67,227,155,0.14);
-  color:var(--pass);
-  border:1px solid rgba(67,227,155,0.4);
+  background:#d1fae5;
+  color:#047857;
+  border:1px solid #6ee7b7;
 }
 
 .badge.denied{
-  background:rgba(255,100,117,0.14);
-  color:#ff9aa6;
-  border:1px solid rgba(255,100,117,0.4);
+  background:#ffe4e6;
+  color:#be123c;
+  border:1px solid #fda4af;
 }
 
 .history-meta{
@@ -470,10 +621,10 @@ button.sm{
 
 .history-preview{
   font-size:13px;
-  color:#dce7fb;
-  background:#060c18;
-  border:1px solid #1b2a44;
-  border-radius:8px;
+  color:#1e293b;
+  background:#ffffff;
+  border:1px solid #dce6fa;
+  border-radius:10px;
   padding:11px 13px;
   white-space:pre-wrap;
   line-height:1.6;
@@ -497,19 +648,24 @@ button.sm{
 
 footer{
   text-align:center;
-  color:#6c7f9f;
+  color:#ffffff;
+  text-shadow:0 2px 10px rgba(29, 78, 216, 0.35);
   font-size:12px;
+  font-weight:700;
   margin-top:26px;
-  letter-spacing:0.6px;
+  letter-spacing:0.8px;
 }
 </style>
 </head>
 
 <body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
 <div class="container">
 
 <header>
-  <div class="pill"><span class="dot"></span>Auto-Save Refresh • Strict & Normal Mode</div>
+  <div class="pill"><span class="dot"></span>ONLINE • Auto-Save Refresh & Strict/Normal Mode</div>
   <h1>CS REVIEWER</h1>
   <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • LocalStorage History & Plagiarism Check</p>
 </header>
@@ -526,6 +682,16 @@ footer{
 
   <textarea id="story"
   placeholder="     Pada suatu hari, tepatnya pada tanggal ..."></textarea>
+
+  <div class="loading-card" id="loadingCard">
+    <div class="loading-top">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Memeriksa struktur paragraf dan aturan Character Story...</div>
+    </div>
+    <div class="loading-bar-track">
+      <div class="loading-bar-fill"></div>
+    </div>
+  </div>
 
   <div class="stats">
     <div class="stat">
@@ -547,7 +713,7 @@ footer{
   </div>
 
   <div class="actions">
-    <button class="action-btn check" type="button" onclick="checkStory()">PERIKSA CERITA</button>
+    <button class="action-btn check" id="checkBtn" type="button" onclick="startCheckStory()">PERIKSA CERITA</button>
     <button class="action-btn reset" type="button" onclick="resetStory()">RESET</button>
     <button class="action-btn history-btn" type="button" onclick="toggleHistory()">LIHAT RIWAYAT</button>
     <button class="action-btn danger" type="button" onclick="clearHistory()">HAPUS RIWAYAT</button>
@@ -565,7 +731,7 @@ footer{
   <div class="result-grid">
     <div class="result-box">
       <h1 id="resultTitle">DENIED</h1>
-      <p id="resultDescription" style="margin:0;color:#c9d7f0;font-size:13.5px;line-height:1.5"></p>
+      <p id="resultDescription" style="margin:0;color:#475569;font-size:13.5px;line-height:1.5"></p>
       <p class="error-count" id="errorCount"></p>
     </div>
 
@@ -602,7 +768,7 @@ footer{
   </p>
 </div>
 
-<footer>CS REVIEWER • OFFLINE VERSION</footer>
+<footer>CS REVIEWER • ONLINE VERSION</footer>
 </div>
 
 <script>
@@ -612,6 +778,25 @@ const SESSION_KEY = "cs_reviewer_session_v1";
 
 let currentMode = "strict";
 let lastReport = "";
+let isChecking = false;
+
+// Efek ripple saat klik tombol
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.width = `${size}px`;
+  ripple.style.height = `${size}px`;
+  ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+  ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 560);
+});
 
 function normalizeText(raw) {
   return raw
@@ -769,7 +954,7 @@ function renderHistoryList() {
 
     leftInfo.appendChild(nameTitle);
     leftInfo.appendChild(statusBadge);
-    leftInfo.appendChild(rateBadge);
+    if (rateBadge.textContent) leftInfo.appendChild(rateBadge);
     leftInfo.appendChild(meta);
 
     const btnGroup = document.createElement("div");
@@ -828,7 +1013,7 @@ function loadStoryFromHistory(index) {
   storyInput.focus();
 
   const statusEl = document.getElementById("inputStatus");
-  statusEl.style.color = "#43e39b";
+  statusEl.style.color = "#059669";
   statusEl.textContent = `CS "${entry.name || "Tanpa Nama"}" dimuat ke editor.`;
 }
 
@@ -844,7 +1029,7 @@ function clearHistory() {
   localStorage.removeItem(HISTORY_KEY);
   renderHistoryList();
   const statusEl = document.getElementById("inputStatus");
-  statusEl.style.color = "#43e39b";
+  statusEl.style.color = "#059669";
   statusEl.textContent = "Riwayat CS di localStorage telah dihapus.";
 }
 
@@ -868,10 +1053,10 @@ function setMode(mode) {
 }
 
 function getQualityRating(rate) {
-  if (rate === 100) return { label: "Sempurna (100% Lolos Aturan)", color: "#43e39b" };
-  if (rate >= 80) return { label: "Bagus, Tinggal Sedikit Perbaikan", color: "#69c9ff" };
-  if (rate >= 50) return { label: "Cukup, Masih Ada Beberapa Pelanggaran", color: "#ffc45e" };
-  return { label: "Kurang, Banyak Aturan Belum Terpenuhi", color: "#ff6475" };
+  if (rate === 100) return { label: "Sempurna (100% Lolos Aturan)", color: "#059669" };
+  if (rate >= 80) return { label: "Bagus, Tinggal Sedikit Perbaikan", color: "#2563eb" };
+  if (rate >= 50) return { label: "Cukup, Masih Ada Beberapa Pelanggaran", color: "#d97706" };
+  return { label: "Kurang, Banyak Aturan Belum Terpenuhi", color: "#dc2626" };
 }
 
 function updateStats() {
@@ -975,20 +1160,54 @@ function renderResultUI(data, animateBar = true) {
   document.getElementById("resultPanel").style.display = "block";
 }
 
-function checkStory() {
+function startCheckStory() {
+  if (isChecking) return;
+
+  const statusEl = document.getElementById("inputStatus");
+  if (!storyInput.value.trim()) {
+    statusEl.style.color = "#dc2626";
+    statusEl.textContent = "Masukkan Character Story terlebih dahulu.";
+    storyInput.focus();
+    return;
+  }
+
+  isChecking = true;
+  const checkBtn = document.getElementById("checkBtn");
+  const loadingCard = document.getElementById("loadingCard");
+  const loadingText = document.getElementById("loadingText");
+
+  checkBtn.disabled = true;
+  checkBtn.textContent = "MEMERIKSA...";
+  loadingCard.style.display = "block";
+  loadingText.textContent = "Mengecek paragraf, spasi awal, dan riwayat copy-paste...";
+
+  setTimeout(() => {
+    loadingText.textContent = "Menghitung rate kebagusan dan kelayakan CS...";
+  }, 260);
+
+  setTimeout(() => {
+    executeCheckStory();
+    loadingCard.style.display = "none";
+    checkBtn.disabled = false;
+    checkBtn.textContent = "PERIKSA CERITA";
+    isChecking = false;
+  }, 540);
+}
+
+function executeCheckStory() {
   const raw = normalizeText(storyInput.value);
   const paragraphs = getParagraphs(raw);
   const text = raw.toLowerCase();
   const statusEl = document.getElementById("inputStatus");
 
   if (!raw.trim()) {
-    statusEl.style.color = "#ff6475";
+    statusEl.style.color = "#dc2626";
     statusEl.textContent = "Masukkan Character Story terlebih dahulu.";
     storyInput.focus();
     return;
   }
 
-  statusEl.style.color = "#43e39b";
+  statusEl.style.color = "#059669";
   statusEl.textContent = "";
   document.getElementById("copyStatus").textContent = "";
 
@@ -1302,11 +1521,11 @@ function copyReport() {
 
   navigator.clipboard.writeText(lastReport)
     .then(() => {
-      copyStatus.style.color = "#43e39b";
+      copyStatus.style.color = "#059669";
       copyStatus.textContent = "Hasil pemeriksaan berhasil disalin.";
     })
     .catch(() => {
-      copyStatus.style.color = "#ff6475";
+      copyStatus.style.color = "#dc2626";
       copyStatus.textContent = "Browser tidak mengizinkan penyalinan otomatis.";
     });
 }
