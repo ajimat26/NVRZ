@@ -299,6 +299,11 @@ textarea:focus{
   box-shadow:0 0 0 4px rgba(56, 189, 248, 0.24);
 }
 
+textarea.jump-pulse{
+  border-color:#f43f5e !important;
+  box-shadow:0 0 0 5px rgba(244, 63, 94, 0.35) !important;
+}
+
 .actions{
   display:flex;
   align-items:center;
@@ -600,13 +605,19 @@ body:not(.dark) .typo-box{
 .reasons-box b, .typo-box b{
   display:block;
   color:#fb7185;
-  margin-bottom:8px;
+  margin-bottom:6px;
   font-size:14px;
 }
 
 body:not(.dark) .reasons-box b,
 body:not(.dark) .typo-box b{
   color:#be123c;
+}
+
+.typo-helper{
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:10px;
 }
 
 .reasons-box ul{
@@ -624,23 +635,40 @@ body:not(.dark) .typo-box b{
   margin-top:6px;
 }
 
-.typo-chip{
+button.typo-chip{
   display:inline-flex;
   align-items:center;
-  padding:5px 11px;
-  border-radius:8px;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:9px;
   font-family:'Consolas', 'Courier New', monospace;
   font-size:12.5px;
   font-weight:700;
+  cursor:pointer;
   background:rgba(244, 63, 94, 0.18);
   color:#fda4af;
-  border:1px solid rgba(244, 63, 94, 0.42);
+  border:1px solid rgba(244, 63, 94, 0.45);
+  transition:transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 
-body:not(.dark) .typo-chip{
+button.typo-chip:hover{
+  transform:translateY(-2px);
+  background:rgba(244, 63, 94, 0.28);
+  box-shadow:0 4px 12px rgba(244, 63, 94, 0.25);
+}
+
+button.typo-chip:active{
+  transform:scale(0.95);
+}
+
+body:not(.dark) button.typo-chip{
   background:#ffe4e6;
   color:#9f1239;
   border:1px solid #fda4af;
+}
+
+body:not(.dark) button.typo-chip:hover{
+  background:#fecdd3;
 }
 
 .item{
@@ -774,9 +802,9 @@ footer{
 <div class="container">
 
 <header>
-  <div class="pill"><span class="dot"></span>ONLINE • Dark/Light UI • Strict/Normal Mode</div>
+  <div class="pill"><span class="dot"></span>ONLINE • Dark/Light UI • Pure Typo Jump</div>
   <h1>CS REVIEWER</h1>
-  <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • Typo & Copy-Paste Detector</p>
+  <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • Typo Jump & Copy-Paste Check</p>
 </header>
 
 <div class="panel">
@@ -868,7 +896,8 @@ footer{
   </div>
 
   <div class="typo-box" id="typoBox" style="display:none">
-    <b>Kata Terindikasi Typo / Salah Penulisan:</b>
+    <b>Kata Terdeteksi Typo (Klik untuk Jump ke Teks):</b>
+    <div class="typo-helper">Klik salah satu kata di bawah untuk langsung mengarahkan kursor dan menyorot kata tersebut di editor.</div>
     <div class="typo-words" id="typoWords"></div>
   </div>
 
@@ -887,7 +916,7 @@ footer{
 
   <p class="note">
     PASS = pemeriksaan lolos. FAILED = pelanggaran aturan.
-    1 kata typo/salah penulisan saja sudah membuat aturan penulisan gagal di Mode Normal maupun Mode Ketat.
+    1 kata typo saja sudah membuat aturan typo gagal di Mode Normal maupun Mode Ketat.
   </p>
 </div>
 
@@ -903,6 +932,7 @@ let currentMode = "strict";
 let currentTheme = "light";
 let lastReport = "";
 let isChecking = false;
+let jumpOccurrenceIndex = {};
 
 // Efek ripple saat klik tombol
 document.addEventListener("click", (e) => {
@@ -942,68 +972,66 @@ function getWords(raw) {
   return cleaned.match(/\S+/g) || [];
 }
 
-// Deteksi kata typo / salah penulisan (mengembalikan array kata unik yang terdeteksi)
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function isNearQwertyTypo(word, target) {
+  if (Math.abs(word.length - target.length) > 1 || word.length < 4) return false;
+
+  const adjacentKeys = {
+    q: "wa", w: "qeas", e: "wrsd", r: "etdf", t: "ryfg", y: "tugh", u: "yijh", i: "uokj", o: "iplk", p: "ol",
+    a: "qwsz", s: "wedxza", d: "erfcxs", f: "rtgvcd", g: "tyhbvf", h: "yujnbg", j: "uikmnh", k: "iolmj", l: "opk",
+    z: "asx", x: "zsdc", c: "xdfv", v: "cfgb", b: "vghn", n: "bhjm", m: "njk"
+  };
+
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+
+  while (i < word.length && j < target.length) {
+    if (word[i] === target[j]) {
+      i++;
+      j++;
+    } else {
+      edits++;
+      if (edits > 1) return false;
+
+      if (word.length === target.length) {
+        const adj = adjacentKeys[target[j]] || "";
+        if (!adj.includes(word[i])) return false;
+        i++;
+        j++;
+      } else if (word.length > target.length) {
+        // Huruf berlebih (misal salah pencet tetangga atau dobel huruf)
+        i++;
+      } else {
+        // Huruf kurang
+        j++;
+      }
+    }
+  }
+
+  edits += (word.length - i) + (target.length - j);
+  return edits === 1;
+}
+
+// Deteksi khusus kata typo murni (bukan slang/singkatan umum)
 function detectTypos(raw) {
   const cleaned = normalizeText(raw);
   const tokens = cleaned.match(/[\p{L}\p{N}'-]+/gu) || [];
 
-  const knownTyposMap = {
-    "karna": "karena",
-    "krn": "karena",
-    "yg": "yang",
-    "dgn": "dengan",
-    "tdk": "tidak",
-    "tdkk": "tidak",
-    "gak": "tidak",
-    "nggak": "tidak",
-    "enggak": "tidak",
-    "kalo": "kalau",
-    "klw": "kalau",
-    "dr": "dari",
-    "pd": "pada",
-    "utk": "untuk",
-    "bgt": "banget",
-    "bngt": "banget",
-    "sy": "saya",
-    "gw": "aku/saya",
-    "gue": "aku/saya",
-    "lu": "kamu",
-    "lo": "kamu",
-    "udah": "sudah",
-    "udh": "sudah",
-    "blm": "belum",
-    "bkn": "bukan",
-    "org": "orang",
-    "sbg": "sebagai",
-    "sbgai": "sebagai",
-    "menjadii": "menjadi",
-    "pekerjaann": "pekerjaan",
-    "kehidupann": "kehidupan",
-    "keluargaa": "keluarga",
-    "bernamaa": "bernama",
-    "lahirrr": "lahir",
-    "masi": "masih",
-    "msih": "masih",
-    "sangattt": "sangat",
-    "sekali": "sekali",
-    "ijazahh": "ijazah",
-    "ijin": "izin",
-    "sekedar": "sekadar",
-    "praktek": "praktik",
-    "apotik": "apotek",
-    "nasehat": "nasihat",
-    "resiko": "risiko",
-    "merubah": "mengubah",
-    "merubahnya": "mengubahnya",
-    "merubahhh": "mengubah",
-    "merubahh": "mengubah",
-    "meneruskan": "meneruskan",
-    "terimakasih": "terima kasih",
-    "dimana": "di mana",
-    "kemana": "ke mana",
-    "keluar": "keluar",
-    "bertanggungjawab": "bertanggung jawab"
-  };
+  const commonIndonesianWords = [
+    "karena", "dengan", "untuk", "yang", "dari", "pada", "dalam", "sebagai",
+    "menjadi", "memiliki", "kehidupan", "keluarga", "pekerjaan", "bernama",
+    "dilahirkan", "lahir", "remaja", "dewasa", "beranjak", "sejak", "ketika",
+    "kemudian", "setelah", "akhirnya", "namun", "meskipun", "sementara",
+    "sehingga", "akibatnya", "berusaha", "bekerja", "merantau", "menetap",
+    "sederhana", "lingkungan", "sekolah", "bermain", "orang", "tua", "ayah",
+    "ibu", "kakak", "adik", "saudara", "cerita", "masa", "kecil", "waktu",
+    "harapan", "tujuan", "keinginan", "keputusan", "masalah", "tantangan",
+    "perjalanan", "kota", "desa", "jalan", "rumah", "usaha", "mencari", "nafkah"
+  ];
 
   const found = [];
   const seen = new Set();
@@ -1015,29 +1043,32 @@ function detectTypos(raw) {
     const lower = cleanWord.toLowerCase();
     let isTypo = false;
 
-    // 1. Cek kamus salah penulisan / typo umum
-    if (Object.prototype.hasOwnProperty.call(knownTyposMap, lower)) {
+    // 1. Pengulangan huruf yang sama >= 3 kali (contoh: bangettt, yaaa, baikk, jaduuu)
+    if (/(.)\1{2,}/iu.test(cleanWord)) {
       isTypo = true;
     }
 
-    // 2. Pengulangan huruf yang sama >= 3 kali (contoh: bangettt, yaaa, baikk)
-    if (!isTypo && /(.)\1{2,}/iu.test(cleanWord)) {
-      isTypo = true;
-    }
-
-    // 3. Kata >= 4 huruf tanpa huruf vokal sama sekali (contoh: bngsd, krjkt, xxxxx)
+    // 2. Kata >= 4 huruf tanpa huruf vokal sama sekali (contoh: bngsd, krjkt, xxxxx)
     if (!isTypo && cleanWord.length >= 4 && !/[aeiouAEIOU]/.test(cleanWord)) {
       isTypo = true;
     }
 
-    // 4. Gugus konsonan tidak lazim >= 4 konsonan berturut-turut (contoh: bstrk, tskrp)
+    // 3. Gugus konsonan tidak lazim >= 4 konsonan berturut-turut (contoh: bstrk, tskrp)
     if (!isTypo && /[^aeiouAEIOU\d\s'-]{4,}/u.test(cleanWord)) {
       isTypo = true;
     }
 
-    // 5. Tanda hubung ganda atau di awal/akhir kata
+    // 4. Tanda hubung ganda atau di awal/akhir kata
     if (!isTypo && (/--/.test(cleanWord) || cleanWord.startsWith("-") || cleanWord.endsWith("-"))) {
       isTypo = true;
+    }
+
+    // 5. Salah ketik 1 huruf (adjacent QWERTY / kelewat 1 huruf) pada kata umum Indonesia
+    if (!isTypo && /^[a-z]+$/.test(lower) && !commonIndonesianWords.includes(lower)) {
+      const matchesCommonTypo = commonIndonesianWords.some(target => isNearQwertyTypo(lower, target));
+      if (matchesCommonTypo) {
+        isTypo = true;
+      }
     }
 
     if (isTypo && !seen.has(lower)) {
@@ -1047,6 +1078,51 @@ function detectTypos(raw) {
   });
 
   return found;
+}
+
+// Jump ke posisi kata typo di dalam textarea dan sorot kata tersebut
+function jumpToTypoWord(word) {
+  const value = storyInput.value;
+  if (!value || !word) return;
+
+  const regex = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(word)}(?![\\p{L}\\p{N}_])`, "giu");
+  const matches = [...value.matchAll(regex)];
+
+  if (!matches.length) {
+    const statusEl = document.getElementById("inputStatus");
+    statusEl.style.color = "#f59e0b";
+    statusEl.textContent = `Kata "${word}" tidak ditemukan di posisi teks saat ini.`;
+    return;
+  }
+
+  const key = word.toLowerCase();
+  const idx = (jumpOccurrenceIndex[key] || 0) % matches.length;
+  const match = matches[idx];
+  jumpOccurrenceIndex[key] = idx + 1;
+
+  const startPos = match.index;
+  const endPos = startPos + match[0].length;
+
+  // Hitung perkiraan baris untuk scroll yang presisi di dalam textarea
+  const textBefore = value.slice(0, startPos);
+  const lineIndex = textBefore.split("\n").length - 1;
+  const lineHeight = parseFloat(getComputedStyle(storyInput).lineHeight) || 26;
+
+  storyInput.scrollIntoView({ behavior: "smooth", block: "center" });
+  storyInput.focus();
+  storyInput.setSelectionRange(startPos, endPos);
+
+  const targetScrollTop = Math.max(0, (lineIndex * lineHeight) - (storyInput.clientHeight / 2));
+  storyInput.scrollTop = targetScrollTop;
+
+  storyInput.classList.remove("jump-pulse");
+  void storyInput.offsetWidth;
+  storyInput.classList.add("jump-pulse");
+  setTimeout(() => storyInput.classList.remove("jump-pulse"), 900);
+
+  const statusEl = document.getElementById("inputStatus");
+  statusEl.style.color = "#f43f5e";
+  statusEl.textContent = `Melompat ke typo "${match[0]}" (${idx + 1}/${matches.length}) • Baris ${lineIndex + 1}`;
 }
 
 function extractCharacterName(raw) {
@@ -1059,12 +1135,12 @@ function normalizeForPlagiarism(raw) {
   const detectedName = extractCharacterName(raw);
 
   if (detectedName) {
-    const escapedFull = detectedName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapedFull = escapeRegExp(detectedName);
     normalized = normalized.replace(new RegExp(`\\b${escapedFull}\\b`, "gi"), "[NAMA]");
 
     const nameParts = detectedName.split(/\s+/).filter(part => part.length >= 2);
     nameParts.forEach(part => {
-      const escapedPart = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escapedPart = escapeRegExp(part);
       normalized = normalized.replace(new RegExp(`\\b${escapedPart}\\b`, "gi"), "[NAMA]");
     });
   }
@@ -1083,7 +1159,7 @@ function normalizeForPlagiarism(raw) {
       "ia", "dia", "mereka", "kota", "desa", "jalan"
     ]);
     if (seq.includes(" ") || !commonSingleWords.has(lowerSeq)) {
-      const escaped = lowerSeq.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escaped = escapeRegExp(lowerSeq);
       normalized = normalized.replace(new RegExp(`\\b${escaped}\\b`, "g"), "[NAMA]");
     }
   });
@@ -1239,6 +1315,7 @@ function loadStoryFromHistory(index) {
   if (!entry || !entry.storyText) return;
 
   storyInput.value = entry.storyText;
+  jumpOccurrenceIndex = {};
   updateStats();
   saveSessionState();
   storyInput.scrollIntoView({ behavior: "smooth" });
@@ -1296,7 +1373,7 @@ function setMode(mode) {
   } else {
     normalBtn.classList.add("active");
     strictBtn.classList.remove("active");
-    hint.textContent = "Mode Normal: Toleransi maks. 1 kesalahan (FAILED <= 1), tetapi 1 kata typo saja langsung gagal & minimal 100 kata.";
+    hint.textContent = "Mode Normal: Toleransi maks. 1 kesalahan (FAILED <= 1), tetapi 1 typo saja langsung gagal & minimal 100 kata.";
   }
 
   saveSessionState();
@@ -1322,6 +1399,7 @@ function updateStats() {
 
 storyInput.addEventListener("input", () => {
   document.getElementById("inputStatus").textContent = "";
+  jumpOccurrenceIndex = {};
   updateStats();
   saveSessionState();
 });
@@ -1381,9 +1459,12 @@ function renderResultUI(data, animateBar = true) {
 
   if (Array.isArray(typoWords) && typoWords.length > 0) {
     typoWords.forEach(word => {
-      const chip = document.createElement("span");
+      const chip = document.createElement("button");
+      chip.type = "button";
       chip.className = "typo-chip";
-      chip.textContent = word;
+      chip.title = `Klik untuk jump ke kata "${word}"`;
+      chip.innerHTML = `<span>${word}</span><span>↗</span>`;
+      chip.onclick = () => jumpToTypoWord(word);
       typoWordsEl.appendChild(chip);
     });
     typoBox.style.display = "block";
@@ -1439,6 +1520,7 @@ function startCheckStory() {
   }
 
   isChecking = true;
+  jumpOccurrenceIndex = {};
   const checkBtn = document.getElementById("checkBtn");
   const loadingCard = document.getElementById("loadingCard");
   const loadingText = document.getElementById("loadingText");
@@ -1511,17 +1593,17 @@ function executeCheckStory() {
     "Hasil copy-paste (isi 100% sama, hanya beda nama)."
   );
 
-  // 1. CEK TYPO / SALAH PENULISAN (1 KATA TYPO SAJA = FAILED DI NORMAL & KETAT)
+  // 1. CEK TYPO MURNI (1 KATA TYPO SAJA = GAGAL DI NORMAL & KETAT)
   const typoWords = detectTypos(raw);
   const hasTypo = typoWords.length > 0;
 
   add(
-    "Salah penulisan / typo",
+    "Cek typo",
     hasTypo
-      ? `Ditemukan ${typoWords.length} kata terindikasi salah penulisan/typo: ${typoWords.join(", ")}.`
-      : "Tidak ditemukan kata typo atau salah penulisan.",
+      ? `Ditemukan ${typoWords.length} kata typo: ${typoWords.join(", ")}.`
+      : "Tidak ditemukan kata typo.",
     !hasTypo,
-    `Ada salah penulisan/typo pada kata: ${typoWords.join(", ")}.`
+    `Ada typo pada kata: ${typoWords.join(", ")}.`
   );
 
   // 2. JUMLAH PARAGRAF
@@ -1789,6 +1871,7 @@ function executeCheckStory() {
 function resetStory() {
   storyInput.value = "";
   lastReport = "";
+  jumpOccurrenceIndex = {};
   document.getElementById("resultPanel").style.display = "none";
   document.getElementById("inputStatus").textContent = "";
   document.getElementById("copyStatus").textContent = "";
