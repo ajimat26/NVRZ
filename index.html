@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CS Reviewer • Online</title>
+<title>CS Reviewer • Online + AI</title>
 
 <style>
 :root{
@@ -277,6 +277,61 @@ h2{
   margin-bottom:12px;
 }
 
+.ai-bar{
+  background:var(--soft-box);
+  border:1px solid var(--soft-border);
+  border-radius:14px;
+  padding:13px 15px;
+  margin-bottom:14px;
+}
+
+.ai-bar-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:8px;
+}
+
+.ai-bar-title{
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--heading);
+}
+
+.ai-bar-sub{
+  font-size:11.5px;
+  color:var(--muted);
+}
+
+.ai-key-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+
+.ai-key-input, .ai-select{
+  padding:9px 12px;
+  border-radius:10px;
+  border:1.5px solid var(--textarea-border);
+  background:var(--textarea-bg);
+  color:var(--ink);
+  font-family:'Consolas', 'Courier New', monospace;
+  font-size:12.5px;
+  outline:none;
+}
+
+.ai-key-input{
+  flex:1 1 220px;
+}
+
+.ai-key-input:focus, .ai-select:focus{
+  background:var(--textarea-focus);
+  border-color:#38bdf8;
+}
+
 textarea{
   width:100%;
   min-height:330px;
@@ -395,7 +450,6 @@ body:not(.dark) .danger{
   font-weight:700;
 }
 
-/* ANIMASI LOADING SAAT CEK CS */
 .loading-card{
   display:none;
   margin-top:16px;
@@ -587,11 +641,14 @@ body:not(.dark) .rate-value{
   line-height:1.5;
 }
 
-.reasons-box, .spacing-box{
+.reasons-box, .spacing-box, .ai-box{
   text-align:left;
   margin-bottom:16px;
   padding:15px 18px;
   border-radius:14px;
+}
+
+.reasons-box, .spacing-box{
   background:rgba(244, 63, 94, 0.12);
   border:1px solid rgba(244, 63, 94, 0.35);
 }
@@ -600,6 +657,16 @@ body:not(.dark) .reasons-box,
 body:not(.dark) .spacing-box{
   background:#fff1f2;
   border:1px solid #fecdd3;
+}
+
+.ai-box{
+  background:rgba(56, 189, 248, 0.12);
+  border:1px solid rgba(56, 189, 248, 0.35);
+}
+
+body:not(.dark) .ai-box{
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
 }
 
 .reasons-box b, .spacing-box b{
@@ -612,6 +679,28 @@ body:not(.dark) .spacing-box{
 body:not(.dark) .reasons-box b,
 body:not(.dark) .spacing-box b{
   color:#be123c;
+}
+
+.ai-box b{
+  display:block;
+  color:var(--heading);
+  margin-bottom:6px;
+  font-size:14px;
+}
+
+.ai-summary{
+  font-size:13px;
+  line-height:1.6;
+  margin:0 0 8px;
+  color:var(--ink);
+}
+
+.ai-box ul{
+  margin:0;
+  padding-left:18px;
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.65;
 }
 
 .spacing-helper{
@@ -802,9 +891,9 @@ footer{
 <div class="container">
 
 <header>
-  <div class="pill"><span class="dot"></span>ONLINE • Dark/Light UI • Spacing Jump</div>
+  <div class="pill"><span class="dot"></span>ONLINE • Multi-Provider AI • Spacing Jump</div>
   <h1>CS REVIEWER</h1>
-  <p>Character Story Automatic Rule Checker • 0–100% Quality Rate • Comma/Period Spacing Jump</p>
+  <p>Character Story Automatic Rule Checker + AI Context Review • 0–100% Quality Rate</p>
 </header>
 
 <div class="panel">
@@ -826,13 +915,30 @@ footer{
 
   <div class="mode-hint" id="modeHint">Mode Ketat: Wajib 0 kesalahan (FAILED = 0) & minimal 150 kata untuk ACCEPT.</div>
 
+  <div class="ai-bar">
+    <div class="ai-bar-top">
+      <span class="ai-bar-title">Pengaturan AI Story Review</span>
+      <span class="ai-bar-sub" id="aiKeyStatus">Tersimpan lokal di browser</span>
+    </div>
+    <div class="ai-key-row">
+      <select id="aiProviderSelect" class="ai-select" onchange="saveAiConfig()">
+        <option value="gemini">Gemini</option>
+        <option value="groq">Groq</option>
+        <option value="openai">OpenAI</option>
+      </select>
+      <input type="password" id="apiKeyInput" class="ai-key-input" placeholder="Tempel API Key dari provider yang dipilih">
+      <button type="button" class="history-btn sm" onclick="saveAiConfig()">SIMPAN KEY</button>
+      <button type="button" class="danger sm" onclick="clearApiKey()">HAPUS KEY</button>
+    </div>
+  </div>
+
   <textarea id="story"
   placeholder="     Pada suatu hari, tepatnya pada tanggal ..."></textarea>
 
   <div class="loading-card" id="loadingCard">
     <div class="loading-top">
       <div class="spinner"></div>
-      <div class="loading-text" id="loadingText">Memeriksa struktur paragraf, spasi koma/titik, dan riwayat copy-paste...</div>
+      <div class="loading-text" id="loadingText">Memeriksa struktur paragraf, spasi koma/titik, dan analisis AI...</div>
     </div>
     <div class="loading-bar-track">
       <div class="loading-bar-fill"></div>
@@ -895,6 +1001,12 @@ footer{
     </div>
   </div>
 
+  <div class="ai-box" id="aiBox" style="display:none">
+    <b id="aiBoxTitle">Evaluasi Konteks & Alur oleh AI:</b>
+    <p class="ai-summary" id="aiSummary"></p>
+    <ul id="aiNotesList"></ul>
+  </div>
+
   <div class="spacing-box" id="spacingBox" style="display:none">
     <b>Penempatan Spasi , / . Salah (Klik untuk Jump ke Teks):</b>
     <div class="spacing-helper">Klik salah satu titik masalah di bawah untuk langsung mengarahkan kursor dan menyorot bagian tersebut di editor.</div>
@@ -925,15 +1037,17 @@ footer{
 
 <script>
 const storyInput = document.getElementById("story");
+const apiKeyInput = document.getElementById("apiKeyInput");
+const aiProviderSelect = document.getElementById("aiProviderSelect");
 const HISTORY_KEY = "cs_reviewer_history_v1";
 const SESSION_KEY = "cs_reviewer_session_v1";
+const AI_CONFIG_STORAGE = "cs_reviewer_ai_cfg_v2";
 
 let currentMode = "strict";
 let currentTheme = "light";
 let lastReport = "";
 let isChecking = false;
 
-// Efek ripple saat klik tombol
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
@@ -950,6 +1064,159 @@ document.addEventListener("click", (e) => {
   btn.appendChild(ripple);
   setTimeout(() => ripple.remove(), 560);
 });
+
+function loadAiConfig() {
+  try {
+    return JSON.parse(localStorage.getItem(AI_CONFIG_STORAGE) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function updateAiKeyStatus() {
+  const statusEl = document.getElementById("aiKeyStatus");
+  const cfg = loadAiConfig();
+  const provider = aiProviderSelect.value || "gemini";
+  const key = (cfg.key || "").trim();
+  statusEl.textContent = key
+    ? `Provider: ${provider.toUpperCase()} • Key tersimpan di browser`
+    : `Provider: ${provider.toUpperCase()} • Belum ada API Key (cek lokal tetap jalan)`;
+}
+
+function saveAiConfig() {
+  const provider = aiProviderSelect.value || "gemini";
+  const key = apiKeyInput.value.trim();
+  localStorage.setItem(AI_CONFIG_STORAGE, JSON.stringify({ provider, key }));
+  updateAiKeyStatus();
+  const statusEl = document.getElementById("inputStatus");
+  if (key) {
+    statusEl.style.color = "#10b981";
+    statusEl.textContent = `Pengaturan AI (${provider.toUpperCase()}) disimpan.`;
+  }
+}
+
+function clearApiKey() {
+  const provider = aiProviderSelect.value || "gemini";
+  localStorage.setItem(AI_CONFIG_STORAGE, JSON.stringify({ provider, key: "" }));
+  apiKeyInput.value = "";
+  updateAiKeyStatus();
+  const statusEl = document.getElementById("inputStatus");
+  statusEl.style.color = "#10b981";
+  statusEl.textContent = "API Key dihapus.";
+}
+
+function buildAiPrompt(storyText, modeLabel) {
+  return `Kamu adalah reviewer Character Story (CS) roleplay realistis berbahasa Indonesia (${modeLabel}).
+Nilai teks berikut secara kontekstual (kewajaran alur masa kecil -> dewasa, hubungan sebab-akibat, konsistensi karakter, dan realisme tanpa fantasi/lelucon tidak masuk akal).
+Balas HANYA dalam JSON valid tanpa markdown block:
+{"passed": boolean, "summary": "ringkasan 1 kalimat", "notes": ["poin evaluasi/saran singkat"]}
+
+Teks CS:
+${storyText}`;
+}
+
+function parseJsonLoose(raw) {
+  const cleaned = String(raw || "")
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+async function callGeminiWithFallback(apiKey, prompt) {
+  const candidates = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"];
+  let lastError = null;
+
+  for (const model of candidates) {
+    const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json"
+        }
+      })
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return { modelUsed: model, parsed: parseJsonLoose(text) };
+    }
+
+    const errBody = await res.text();
+    lastError = new Error(`HTTP ${res.status} (${model}): ${errBody.slice(0, 120)}`);
+    if (res.status !== 404) {
+      throw lastError;
+    }
+  }
+
+  throw lastError || new Error("Tidak ada model Gemini yang tersedia.");
+}
+
+async function callOpenAICompatible(provider, apiKey, prompt) {
+  const endpoint = provider === "groq"
+    ? "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)"
+    : "[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)";
+  const model = provider === "groq" ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.2,
+      messages: [
+        { role: "system", content: "Balas hanya dalam JSON valid tanpa markdown." },
+        { role: "user", content: prompt }
+      ]
+    })
+  });
+
+  if (!res.ok) {
+    const errBody = await res.text();
+    throw new Error(`HTTP ${res.status} (${provider}): ${errBody.slice(0, 120)}`);
+  }
+
+  const json = await res.json();
+  const content = json?.choices?.[0]?.message?.content || "";
+  return { modelUsed: model, parsed: parseJsonLoose(content) };
+}
+
+async function analyzeWithAI(storyText, modeLabel) {
+  const provider = aiProviderSelect.value || "gemini";
+  const apiKey = (apiKeyInput.value || loadAiConfig().key || "").trim();
+
+  if (!apiKey) {
+    return {
+      enabled: false,
+      passed: true,
+      summary: "API Key belum diisi, evaluasi AI dilewati.",
+      notes: []
+    };
+  }
+
+  const prompt = buildAiPrompt(storyText, modeLabel);
+  const { modelUsed, parsed } = provider === "gemini"
+    ? await callGeminiWithFallback(apiKey, prompt)
+    : await callOpenAICompatible(provider, apiKey, prompt);
+
+  return {
+    enabled: true,
+    provider,
+    modelUsed,
+    passed: Boolean(parsed.passed),
+    summary: typeof parsed.summary === "string" && parsed.summary.trim() ? parsed.summary.trim() : "Evaluasi AI selesai.",
+    notes: Array.isArray(parsed.notes) ? parsed.notes.map(String).filter(Boolean) : []
+  };
+}
 
 function normalizeText(raw) {
   return raw
@@ -975,7 +1242,6 @@ function getLineNumberAt(text, index) {
   return text.slice(0, index).split("\n").length;
 }
 
-// Cari semua posisi salah spasi pada koma (,) dan titik (.) beserta indeks karakternya
 function findSpacingErrors(rawText) {
   const issues = [];
   const seenRanges = new Set();
@@ -998,7 +1264,6 @@ function findSpacingErrors(rawText) {
     });
   }
 
-  // 1. Spasi sebelum koma atau titik (contoh: "kata ,", "kalimat .")
   for (const m of rawText.matchAll(/[ \t]+[,](?!\s*,\s*,)/g)) {
     const start = m.index;
     const end = start + m[0].length;
@@ -1008,19 +1273,16 @@ function findSpacingErrors(rawText) {
   for (const m of rawText.matchAll(/[ \t]+[.]/g)) {
     const start = m.index;
     const end = start + m[0].length;
-    // Abaikan jika bagian dari elipsis " . . ."
     if (/^\s*\.\s*\.\s*\.$/.test(rawText.slice(start, start + 6))) continue;
     addIssue(start, end, "Spasi sebelum titik", "Ada spasi sebelum tanda titik (.).");
   }
 
-  // 2. Tidak ada spasi setelah koma (contoh: "hari,tepatnya")
   for (const m of rawText.matchAll(/,(?![ \t\r\n])[^\s,]/g)) {
     const start = m.index;
     const end = start + m[0].length;
     addIssue(start, end, "Kurang spasi setelah ,", "Tidak ada spasi setelah tanda koma (,).");
   }
 
-  // 3. Tidak ada spasi setelah titik (contoh: "selesai.Kemudian", abaikan elipsis "..." dan angka desimal/tanggal)
   for (const m of rawText.matchAll(/\.+(?![ \t\r\n.])[^\s.]/g)) {
     const full = m[0];
     if (full.includes("...")) continue;
@@ -1036,7 +1298,6 @@ function findSpacingErrors(rawText) {
   return issues;
 }
 
-// Jump langsung ke posisi karakter kesalahan spasi di textarea
 function jumpToSpacingIssue(issue) {
   if (!issue) return;
   const value = storyInput.value;
@@ -1118,9 +1379,7 @@ function saveSessionState(extra = {}) {
       resultData: extra.resultData !== undefined ? extra.resultData : (prev.resultData || null)
     };
     localStorage.setItem(SESSION_KEY, JSON.stringify(nextState));
-  } catch {
-    // Abaikan jika penyimpanan gagal
-  }
+  } catch {}
 }
 
 function loadHistory() {
@@ -1135,9 +1394,7 @@ function loadHistory() {
 function saveHistory(list) {
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(-100)));
-  } catch {
-    // Abaikan jika penyimpanan penuh atau diblokir
-  }
+  } catch {}
 }
 
 function formatTime(isoString) {
@@ -1350,6 +1607,7 @@ function renderResultUI(data, animateBar = true) {
     passedChecks,
     totalChecks,
     ratingInfo,
+    aiResult,
     spacingIssues,
     shortReasons,
     checks
@@ -1386,6 +1644,29 @@ function renderResultUI(data, animateBar = true) {
     });
   } else {
     progressFill.style.width = `${rate}%`;
+  }
+
+  const aiBox = document.getElementById("aiBox");
+  const aiBoxTitle = document.getElementById("aiBoxTitle");
+  const aiSummary = document.getElementById("aiSummary");
+  const aiNotesList = document.getElementById("aiNotesList");
+  aiNotesList.innerHTML = "";
+
+  if (aiResult && aiResult.enabled) {
+    aiBoxTitle.textContent = aiResult.modelUsed
+      ? `Evaluasi Konteks & Alur oleh AI (${aiResult.modelUsed}):`
+      : "Evaluasi Konteks & Alur oleh AI:";
+    aiSummary.textContent = aiResult.summary || "";
+    if (Array.isArray(aiResult.notes) && aiResult.notes.length > 0) {
+      aiResult.notes.forEach(note => {
+        const li = document.createElement("li");
+        li.textContent = note;
+        aiNotesList.appendChild(li);
+      });
+    }
+    aiBox.style.display = "block";
+  } else {
+    aiBox.style.display = "none";
   }
 
   const spacingBox = document.getElementById("spacingBox");
@@ -1443,7 +1724,7 @@ function renderResultUI(data, animateBar = true) {
   document.getElementById("resultPanel").style.display = "block";
 }
 
-function startCheckStory() {
+async function startCheckStory() {
   if (isChecking) return;
 
   const statusEl = document.getElementById("inputStatus");
@@ -1462,33 +1743,35 @@ function startCheckStory() {
   checkBtn.disabled = true;
   checkBtn.textContent = "MEMERIKSA...";
   loadingCard.style.display = "block";
-  loadingText.textContent = "Mengecek struktur paragraf, spasi koma/titik, dan riwayat copy-paste...";
+  loadingText.textContent = "Mengecek struktur paragraf, spasi koma/titik, dan analisis AI...";
 
-  setTimeout(() => {
-    loadingText.textContent = "Menghitung rate kebagusan dan kelayakan CS...";
-  }, 260);
+  const raw = normalizeText(storyInput.value);
+  const modeLabel = currentMode === "strict" ? "Mode Ketat" : "Mode Normal";
+  let aiResult = { enabled: false, passed: true, summary: "", notes: [] };
 
-  setTimeout(() => {
-    executeCheckStory();
-    loadingCard.style.display = "none";
-    checkBtn.disabled = false;
-    checkBtn.textContent = "PERIKSA CERITA";
-    isChecking = false;
-  }, 540);
+  try {
+    aiResult = await analyzeWithAI(raw, modeLabel);
+  } catch (err) {
+    aiResult = {
+      enabled: true,
+      passed: true,
+      summary: `AI belum merespons (${err.message || "cek key/koneksi"}). Hasil aturan lokal tetap ditampilkan.`,
+      notes: []
+    };
+  }
+
+  executeCheckStory(aiResult);
+  loadingCard.style.display = "none";
+  checkBtn.disabled = false;
+  checkBtn.textContent = "PERIKSA CERITA";
+  isChecking = false;
 }
 
-function executeCheckStory() {
+function executeCheckStory(aiResult) {
   const raw = normalizeText(storyInput.value);
   const paragraphs = getParagraphs(raw);
   const text = raw.toLowerCase();
   const statusEl = document.getElementById("inputStatus");
-
-  if (!raw.trim()) {
-    statusEl.style.color = "#f43f5e";
-    statusEl.textContent = "Masukkan Character Story terlebih dahulu.";
-    storyInput.focus();
-    return;
-  }
 
   statusEl.style.color = "#10b981";
   statusEl.textContent = "";
@@ -1512,7 +1795,6 @@ function executeCheckStory() {
     }
   }
 
-  // 0. CEK COPY-PASTE (100% SAMA MESKI BEDA NAMA) VIA LOCAL STORAGE
   const history = loadHistory();
   const signature = normalizeForPlagiarism(raw);
   const duplicateEntry = history.find(item => item.signature === signature);
@@ -1527,7 +1809,6 @@ function executeCheckStory() {
     "Hasil copy-paste (isi 100% sama, hanya beda nama)."
   );
 
-  // 1. JUMLAH PARAGRAF
   add(
     "Jumlah paragraf",
     paragraphs.length === 5
@@ -1537,7 +1818,6 @@ function executeCheckStory() {
     `Jumlah paragraf ${paragraphs.length} (wajib 5).`
   );
 
-  // 2. 5 SPASI HANYA DI AWAL PARAGRAF KE-1 SAJA
   const firstParagraphOpeningLine = (paragraphs[0] || "").split("\n")[0] || "";
   const indentOK = paragraphs.length >= 1 &&
     /^ {5}\S/.test(firstParagraphOpeningLine) &&
@@ -1552,7 +1832,6 @@ function executeCheckStory() {
     "Awal paragraf ke-1 tidak tepat 5 spasi."
   );
 
-  // 3. INFORMASI KELAHIRAN
   const first = paragraphs[0] || "";
   const hasBirth = /\b(lahir|dilahirkan|tepatnya pada tanggal|pada tanggal)\b/i.test(first);
 
@@ -1565,7 +1844,6 @@ function executeCheckStory() {
     "Informasi kelahiran kurang jelas di paragraf 1."
   );
 
-  // 4. NAMA KARAKTER
   const namePattern = /\bbernama\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+(?:\s+[A-ZÀ-ÖØ-Þ][\p{L}'-]+){1,3}/u;
   const hasName = namePattern.test(first);
 
@@ -1578,7 +1856,6 @@ function executeCheckStory() {
     "Nama karakter setelah 'bernama' belum sesuai."
   );
 
-  // 5. LATAR BELAKANG MASA KECIL
   const childhoodKeywords = text.match(/\b(masa kecil|sejak kecil|ketika kecil|semasa kecil|masa kanak-kanak|anak-anak)\b/gi) || [];
   const childhoodContext = /\b(lingkungan|jalan|kampung|desa|kota|sekolah|bermain|keluarga|orang tua|ayah|ibu|kakak|adik|sakit|kekurangan|miskin|sederhana)\b/i.test(text);
   const childhoodDetailOK = isStrict
@@ -1594,7 +1871,6 @@ function executeCheckStory() {
     "Latar belakang masa kecil kurang detail."
   );
 
-  // 6. KELUARGA
   const family = /\b(ayah|bapak|ibu|orang tua|keluarga|saudara|kakak|adik)\b/i.test(text);
 
   add(
@@ -1606,7 +1882,6 @@ function executeCheckStory() {
     "Belum ada informasi keluarga."
   );
 
-  // 7. KEPRIBADIAN
   const personality = /\b(pendiam|ramah|pemalu|ceria|disiplin|mandiri|jujur|sabar|pemarah|sopan|bertanggung jawab|mudah bergaul|tertutup|periang|penyabar|tegas|percaya diri)\b/i.test(text);
 
   add(
@@ -1618,7 +1893,6 @@ function executeCheckStory() {
     "Kepribadian karakter belum terdeteksi."
   );
 
-  // 8. PERKEMBANGAN KARAKTER
   const development = /\b(remaja|beranjak dewasa|menginjak dewasa|beranjak besar|ketika beranjak|saat berusia|ketika berusia|seiring waktu|bertambah usia)\b/i.test(text);
 
   add(
@@ -1630,7 +1904,6 @@ function executeCheckStory() {
     "Perkembangan fase hidup belum terdeteksi."
   );
 
-  // 9. HUBUNGAN SEBAB AKIBAT
   const causeEffect = /\b(karena|sehingga|akibatnya|oleh sebab itu|disebabkan|membuatnya|hal tersebut|sebagai akibat|lantaran|maka dari itu)\b/i.test(text);
 
   add(
@@ -1642,7 +1915,6 @@ function executeCheckStory() {
     "Hubungan sebab-akibat belum terlihat jelas."
   );
 
-  // 10. KEHIDUPAN DEWASA
   const last = paragraphs[paragraphs.length - 1] || "";
   const adultActivity = /\b(bekerja|pekerjaan|merantau|menetap|membangun kehidupan|memulai kehidupan|menjadi seorang|berkarier|menjalankan usaha|mencari nafkah|mengelola usaha|membuka usaha|menjalani profesi)\b/i.test(last);
 
@@ -1655,7 +1927,6 @@ function executeCheckStory() {
     "Kehidupan/aktivitas dewasa di akhir cerita belum jelas."
   );
 
-  // 11. PENULISAN KATA & SPASI SETELAH KOMA / TITIK
   const spacingIssues = findSpacingErrors(raw);
   const punctuationIssues = [];
   const withoutEllipsis = raw.replace(/\.{3}|…/g, "");
@@ -1679,7 +1950,6 @@ function executeCheckStory() {
     punctuationIssues[0] || "Penulisan tanda baca atau spasi koma/titik belum sesuai."
   );
 
-  // 12. KATA INFORMAL
   const informal = [
     "gak", "nggak", "enggak", "banget", "kalo",
     "kayak", "gue", "lu", "udah", "emang",
@@ -1698,7 +1968,6 @@ function executeCheckStory() {
     `Kata tidak baku/informal: ${foundInformal.join(", ")}.`
   );
 
-  // 13. PANJANG CERITA
   const wordCount = getWords(raw).length;
 
   add(
@@ -1710,7 +1979,6 @@ function executeCheckStory() {
     `Jumlah kata kurang dari ${minWords} (${wordCount} kata).`
   );
 
-  // 14. KESINAMBUNGAN ALUR
   const transition = /\b(kemudian|setelah itu|akhirnya|namun|meskipun|sementara itu|seiring waktu|pada akhirnya|sejak saat itu)\b/i.test(text);
 
   add(
@@ -1722,7 +1990,6 @@ function executeCheckStory() {
     "Penanda transisi/kesinambungan alur belum ditemukan."
   );
 
-  // 15. CERITA REALISTIS
   const fantasy = /\b(naga|sihir|mantra|kerajaan ajaib|kekuatan super|peri|monster)\b/i.test(text);
 
   add(
@@ -1734,7 +2001,15 @@ function executeCheckStory() {
     "Mengandung unsur fantasi."
   );
 
-  // HITUNG RATE 0% - 100% & STATUS BERDASARKAN MODE
+  if (aiResult && aiResult.enabled && aiResult.notes && aiResult.notes.length > 0) {
+    add(
+      "Evaluasi konteks & alur AI",
+      aiResult.summary || "Evaluasi AI selesai.",
+      aiResult.passed,
+      aiResult.summary || "Evaluasi AI menemukan catatan pada alur/konteks."
+    );
+  }
+
   const totalChecks = checks.length;
   const passedChecks = totalChecks - failed;
   const rate = Math.max(0, Math.min(100, Math.round((passedChecks / totalChecks) * 100)));
@@ -1767,6 +2042,7 @@ function executeCheckStory() {
     passedChecks,
     totalChecks,
     ratingInfo,
+    aiResult,
     spacingIssues,
     shortReasons,
     checks
@@ -1778,6 +2054,7 @@ function executeCheckStory() {
     `HASIL CS REVIEWER (${modeLabel.toUpperCase()}): ${finalStatus}\n` +
     `Rate Kebagusan CS: ${rate}% (${passedChecks}/${totalChecks} aturan lolos)\n` +
     `Total Kesalahan: ${failed} (Batas ACCEPT: maks. ${maxAllowedFailed})\n` +
+    (aiResult && aiResult.enabled ? `Evaluasi AI (${aiResult.modelUsed || "auto"}): ${aiResult.summary}\n` : "") +
     (spacingIssues.length > 0 ? `Masalah Spasi ,/.: ${spacingIssues.map(s => s.label).join(" | ")}\n` : "") +
     (!passed && shortReasons.length
       ? `Alasan Singkat:\n${shortReasons.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\n`
@@ -1818,6 +2095,11 @@ function copyReport() {
 
 function restoreSession() {
   try {
+    const aiCfg = loadAiConfig();
+    if (aiCfg.provider) aiProviderSelect.value = aiCfg.provider;
+    if (typeof aiCfg.key === "string" && aiCfg.key) apiKeyInput.value = aiCfg.key;
+    updateAiKeyStatus();
+
     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}");
     setTheme(saved.theme === "dark" ? "dark" : "light");
     setMode(saved.mode === "normal" ? "normal" : "strict");
